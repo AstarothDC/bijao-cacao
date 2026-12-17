@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "Si usas este paquete, cítalo así."
+title: "BIJAO: umbral de riego con histéresis y días de aviso para cacao de la Sierra Nevada"
+version: 1.0.0-rc
+repository-code: "https://github.com/AstarothDC/bijao-cacao"
+date-released: 2026-12-12
+authors:
+  - family-names: "Cabas Martínez"
+    given-names: "Dilan Alexander"
+    affiliation: "Universidad del Magdalena, Maestría en Ingeniería"
+license: MIT
+keywords: [humedad del suelo, cacao, riego, histéresis, sistemas no suaves, gemelo digital]
+references:
+  - type: report
+    title: "Crop evapotranspiration: Guidelines for computing crop water requirements (FAO Irrigation and Drainage Paper 56)"
+    authors: [{family-names: Allen, given-names: R. G.}, {family-names: Pereira, given-names: L. S.}, {family-names: Raes, given-names: D.}, {family-names: Smith, given-names: M.}]
+    year: 1998
+    publisher: {name: FAO}
+    isbn: 92-5-104219-5
+  - type: article
+    title: "Plants in water-controlled ecosystems: active role in hydrologic processes and response to water stress: II. Probabilistic soil moisture dynamics"
+    authors: [{family-names: Laio, given-names: F.}, {family-names: Porporato, given-names: A.}, {family-names: Ridolfi, given-names: L.}, {family-names: Rodriguez-Iturbe, given-names: I.}]
+    year: 2001
+    journal: Advances in Water Resources
+    volume: 24
+    issue: 7
+    start: 707
+    end: 723
+    doi: 10.1016/S0309-1708(01)00005-7

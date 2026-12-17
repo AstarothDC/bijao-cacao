@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITULO}}</title>
+<link rel="icon" href="../design-system/favicon.png">
+<style>
+:root {
+  --marca-primario:#5B3A29; --marca-secundario:#2F6B3B; --marca-acento:#E0A526; --marca-agua:#1F6F8B;
+  --neutro-claro:#F6F1E7; --neutro-oscuro:#24170F;
+  --sem-estable:#2A6FB8; --sem-inestable:#B23A48; --sem-bifurcacion:#6E5BA8; --sem-alerta:#A34E00;
+  --c1n:#B5801E; --c2n:#C2566B;
+  --fondo:#F6F1E7; --texto:#24170F; --panel:#FFFFFF; --borde:#E2D8C6; --tenue:#6B5B4E;
+  --ok:#2F6B3B; --ambar:#A34E00; --rojo:#B23A48;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--fondo); color:var(--texto); font-family:"Arial Narrow", Arial, sans-serif; font-size:15px; }
+h2 { font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif; font-size:17px; margin:0 0 8px; color:var(--marca-primario); display:flex; gap:8px; align-items:center; }
+h2 .m { font-size:11px; background:var(--marca-primario); color:#fff; border-radius:6px; padding:1px 6px; font-family:Arial, sans-serif; }
+h2 .estado { margin-left:auto; font-size:11px; border-radius:6px; padding:1px 7px; font-family:Arial,sans-serif; color:#fff; }
+.verde { background:var(--ok); } .ambar { background:var(--ambar); } .rojo { background:var(--rojo); }
+header { background:var(--neutro-oscuro); color:var(--neutro-claro); padding:12px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+header svg { width:54px; height:54px; flex:none; }
+header .nom { font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif; font-size:26px; font-weight:700; letter-spacing:.5px; }
+header .nom span { color:var(--marca-acento); }
+header .sub { font-size:13px; color:#d9cbb6; max-width:640px; }
+.badges { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
+.badge { font-family:Arial,sans-serif; font-size:11px; font-weight:700; border-radius:12px; padding:4px 10px; background:#3a2a1f; color:var(--neutro-claro); border:1px solid #5a4636; }
+.badge.ok { background:var(--marca-secundario); border-color:var(--marca-secundario); }
+.badge.no { background:var(--rojo); border-color:var(--rojo); }
+.badge.trl { background:var(--marca-acento); color:var(--neutro-oscuro); border-color:var(--marca-acento); }
+main { display:grid; grid-template-columns: 320px 1fr; gap:14px; padding:14px 20px; }
+.col { display:flex; flex-direction:column; gap:14px; min-width:0; }
+.card { background:var(--panel); border:1px solid var(--borde); border-radius:10px; padding:12px 14px; }
+.decision { display:grid; grid-template-columns: 170px 1fr; gap:14px; align-items:center; }
+.semaforo { text-align:center; border-radius:10px; padding:10px; color:#fff; }
+.semaforo .num { font-size:42px; font-weight:700; line-height:1; font-family:Arial,sans-serif; }
+.semaforo .lab { font-size:13px; }
+.whats { background:#e7f3e3; border-radius:10px; padding:8px 12px; font-size:14px; border-left:4px solid var(--marca-secundario); }
+.whats b { color:var(--marca-secundario); }
+label.sl { display:block; margin:7px 0 2px; font-size:13px; }
+label.sl .v { float:right; font-family:Consolas,monospace; color:var(--marca-primario); }
+input[type=range] { width:100%; accent-color:var(--marca-primario); }
+select, button { font-family:inherit; font-size:14px; }
+select { width:100%; padding:4px; border:1px solid var(--borde); border-radius:6px; background:#fff; }
+.esc { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0; }
+.esc button { border:1px solid var(--marca-primario); background:#fff; color:var(--marca-primario); border-radius:14px; padding:3px 9px; cursor:pointer; font-size:12.5px; }
+.esc button:hover, .esc button.act { background:var(--marca-primario); color:#fff; }
+canvas { width:100%; display:block; }
+.nota { font-size:12px; color:var(--tenue); margin-top:4px; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+table { border-collapse:collapse; width:100%; font-size:13px; }
+th { background:var(--neutro-oscuro); color:#fff; text-align:left; padding:5px 7px; font-family:Arial,sans-serif; font-size:12px; }
+td { padding:4px 7px; vertical-align:top; }
+tr:nth-child(even) td { background:#f6f1e7; }
+td.ok { color:var(--ok); font-weight:700; } td.no { color:var(--rojo); font-weight:700; }
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.kpi { border:1px solid var(--borde); border-radius:8px; padding:8px; }
+.kpi .t { font-size:12px; color:var(--tenue); }
+.kpi .n { font-size:24px; font-weight:700; font-family:Arial,sans-serif; color:var(--marca-primario); }
+.kpi .d { font-size:11.5px; color:var(--tenue); }
+.trl { display:flex; gap:3px; margin:6px 0; }
+.trl div { flex:1; text-align:center; font-size:11px; padding:6px 2px; border-radius:5px; background:#efe7d8; color:var(--tenue); }
+.trl div.hecho { background:var(--marca-secundario); color:#fff; }
+.trl div.actual { background:var(--marca-acento); color:var(--neutro-oscuro); font-weight:700; }
+.trl div.meta { outline:2px dashed var(--marca-primario); }
+.cita { font-size:13px; padding-left:18px; text-indent:-18px; }
+code { font-family:Consolas,monospace; font-size:12.5px; background:#f1eadc; padding:0 4px; border-radius:4px; }
+.legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--tenue); margin-top:4px; }
+.legend i { display:inline-block; width:18px; height:0; border-top:3px solid; vertical-align:middle; margin-right:4px; }
+footer { padding:10px 20px 20px; font-size:12px; color:var(--tenue); display:flex; gap:10px; align-items:center; }
+footer svg { width:20px; height:20px; }
+a { color:var(--marca-agua); }
+@media (max-width: 980px) { main { grid-template-columns:1fr; } .grid2, .kpis { grid-template-columns:1fr 1fr; } .decision { grid-template-columns:1fr; } }
+header .txt { flex:1; min-width:320px; }
+header .dec { font-size:16px; margin:2px 0 4px; color:var(--neutro-claro); } header .dec b { color:#fff; }
+header .sub { max-width:860px; }
+a.badge { text-decoration:none; }
+h3 { font-size:15px; color:var(--marca-primario); margin:10px 0 6px; }
+.tabs { display:flex; gap:4px; flex-wrap:wrap; }
+.tabs button { border:1px solid var(--borde); border-bottom:0; background:#efe7d8; color:var(--neutro-oscuro); padding:8px 16px; border-radius:8px 8px 0 0; font-size:15px; font-weight:700; cursor:pointer; }
+.tabs button.act { background:var(--marca-primario); color:#fff; }
+.tab { display:none; border-radius:0 8px 8px 8px; } .tab.act { display:block; }
+.producto { padding:0 20px 14px; }
+.metr { display:grid; grid-template-columns:1fr 380px; gap:14px; align-items:center; }
+.punto { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+.aviso { border-left:4px solid var(--rojo); background:#fbeeee; padding:8px 12px; border-radius:6px; margin:8px 0; font-size:14px; }
+td.pend { color:var(--ambar); font-weight:700; } .cmp th { width:130px; } .cmp td { width:45%; } .trl div { font-size:12px; }
+@media (max-width: 980px) { .metr { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- M1 · Cabecera de Identidad y Propósito -->
+<header>
+  <svg viewBox="0 0 120 120" aria-label="Logo BIJAO"><path d="M60 4 C98 28 102 82 60 116 C18 82 22 28 60 4Z" fill="#7FBF8A"/>
+  <path d="M60 12 L60 64" stroke="#5B3A29" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M60 42 Q72 36 80 28" fill="none" stroke="#2F6B3B" stroke-width="2.2" stroke-linecap="round"/><path d="M60 42 Q48 36 40 28" fill="none" stroke="#2F6B3B" stroke-width="2.2" stroke-linecap="round"/><path d="M60 58 Q72 52 80 44" fill="none" stroke="#2F6B3B" stroke-width="2.2" stroke-linecap="round"/><path d="M60 58 Q48 52 40 44" fill="none" stroke="#2F6B3B" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 C66 72 71 80 71 88 C71 95 66 100 60 100 C54 100 49 95 49 88 C49 80 54 72 60 62Z" fill="#E0A526"/></svg>
+  <div id="m1" style="display:contents"></div>
+</header>
+
+<main>
+<div class="col">
+  <!-- M2 · Panel de control -->
+  <section class="card" id="m2">
+    <h2><span class="m">M2</span>Panel de control</h2>
+    <label class="sl">Versión del modelo (registro M0)</label>
+    <select id="selA"></select>
+    <div class="esc" id="escenarios">
+      <button data-e="1" class="act">ESC-01 nominal</button>
+      <button data-e="2">ESC-02 seco (−20 % lluvia)</button>
+      <button data-e="3">ESC-03 meseta P ≈ ETmax</button>
+      <button data-e="3b">ESC-03b ciclo nace (θon ≈ θeq)</button>
+      <button data-e="4">ESC-04 control θon = θ*</button>
+      <button data-e="rec">Decisión recomendada</button>
+      <button data-e="lit">Restaurar valores FAO-56</button>
+    </div>
+    <label class="sl">Lectura actual del sensor θ <span class="v" id="vSensor"></span></label>
+    <input type="range" id="sensor" min="0.12" max="0.32" step="0.002" value="0.27">
+    <div id="sliders"></div>
+    <label class="sl">Horizonte de simulación <span class="v" id="vTf"></span></label>
+    <input type="range" id="tf" min="60" max="1095" step="5" value="365">
+    <div class="nota">Cada deslizador lee nombre, unidad y rango de la ficha de la versión (una sola fuente).</div>
+  </section>
+
+</div>
+
+<div class="col">
+  <!-- Escena del Shark Faro: la decisión -->
+  <section class="card">
+    <h2><span class="m">Decisión</span>Lo que ve la gerente de la cooperativa</h2>
+    <div class="decision">
+      <div class="semaforo" id="semaforo"><div class="num" id="dias">–</div><div class="lab">días hasta el estrés<br>si no llueve más de P</div></div>
+      <div>
+        <div id="reco" style="font-size:15px;margin-bottom:8px"></div>
+        <div class="whats" id="whats"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- M3 · Simulación -->
+  <section class="card" id="m3">
+    <h2><span class="m">M3</span>Simulación: humedad del suelo y bomba<span class="estado verde">corre</span></h2>
+    <canvas id="cTh" height="260"></canvas>
+    <div class="legend"><span><i style="border-color:#1F6F8B"></i>θ(t) versión elegida</span><span><i style="border-color:#B23A48"></i>banda de estrés (θ &lt; θ*)</span><span><i style="border-color:#2F6B3B"></i>bomba encendida</span></div>
+    <div class="nota" id="metodo"></div>
+  </section>
+
+  <div class="grid2">
+    <!-- M4 · Atlas embebido -->
+    <section class="card" id="m4">
+      <h2><span class="m">M4</span>Atlas: equilibrio vs lluvia</h2>
+      <canvas id="cBif" height="230"></canvas>
+      <div class="nota">Lámina <b>Atlas BIJAO · A01</b> (codim 1 no suave): el equilibrio salta de θ* a θfc cuando P cruza ETmax. Punto = operación actual. <a href="../p2_atlas/A1_codim1.png">ver lámina</a></div>
+    </section>
+    <section class="card">
+      <h2><span class="m">M4</span>Atlas: regímenes (P, θon)</h2>
+      <canvas id="cReg" height="230"></canvas>
+      <div class="nota">Láminas <b>A02</b> (ciclo que nace con amplitud finita en θon = θeq) y <b>A04</b> (vértices N1, N2). <a href="../p2_atlas/A2_nosuave_codim1.png">A02</a> · <a href="../p2_atlas/A4_codim2_P_thon.png">A04</a></div>
+    </section>
+  </div>
+
+  <!-- S3* · Verificación ×2 -->
+  <section class="card" id="s3">
+    <h2><span class="m">S3*</span>Verificación ×2 y pruebas contra artefactos<span class="estado" id="vEstado"></span></h2>
+    <table id="tVerif"><thead><tr><th>Prueba</th><th>Resultado</th><th>Detalle</th></tr></thead><tbody></tbody></table>
+    <div class="nota">Misma prueba en consola: <code>node tests/test_verificacion_x2.js</code> · en MATLAB: <code>runtests('tests')</code>.</div>
+  </section>
+
+    <!-- M9 · Ciencia abierta y créditos -->
+    <section class="card" id="m9">
+      <h2><span class="m">M9</span>Ciencia abierta y créditos</h2>
+      <p class="cita"><b>Cómo citar:</b> Cabas Martínez, D. A. (2026). <i>BIJAO: umbral de riego con histéresis y días de aviso para cacao de la Sierra Nevada</i> (v1.0.0) [Software]. Universidad del Magdalena. DOI: pendiente (plan: Zenodo).</p>
+      <p style="font-size:13px;margin:4px 0">Licencia MIT (código) y CC BY 4.0 (textos y figuras). <code>CITATION.cff</code> en la raíz.</p>
+      <p style="font-size:13px;margin:4px 0"><b>Uso de IA:</b> la IA propuso código del Dashboard, nombres y paleta. Yo decidí el nombre, el modelo, los umbrales, la versión v1 y la fuente FAO-56, y verifiqué cada número contra la vía analítica.</p>
+    </section>
+</div>
+</main>
+
+<div class="producto">
+  <div class="tabs" id="tabs"><button data-t="m5">M5 · Versiones</button><button data-t="m6">M6 · Literatura</button><button data-t="m7">M7 · Métricas</button><button data-t="m8">M8 · Roadmap TRL</button></div>
+  <section class="card tab" id="m5"><h2><span class="m">M5</span>Comparar versiones</h2>
+    <div class="grid2"><label>Versión A <select id="cmpA"></select></label><label>Versión B <select id="cmpB"></select></label></div>
+    <canvas id="cCmp" height="230"></canvas><div class="legend"><span><i style="border-color:#8A8178"></i>versión A</span><span><i style="border-color:#1F6F8B;border-top-style:dashed"></i>versión B</span><span><i style="border-color:#B23A48;border-top-style:dashed"></i>θ* de la versión A</span></div><div id="cmpTabla"></div></section>
+  <section class="card tab" id="m6"><h2><span class="m">M6</span>Contraste con la literatura</h2><div id="lit"></div></section>
+  <section class="card tab" id="m7"><h2><span class="m">M7</span>Métricas de desempeño</h2><div id="met"></div></section>
+  <section class="card tab" id="m8"><h2><span class="m">M8</span>Roadmap TRL</h2><div id="trl"></div></section>
+</div>
+
+<footer>
+  <svg viewBox="0 0 120 120"><path d="M60 4 C98 28 102 82 60 116 C18 82 22 28 60 4Z" fill="#2F6B3B"/>
+  <path d="M60 12 L60 64" stroke="#5B3A29" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M60 42 Q72 36 80 28" fill="none" stroke="#7FBF8A" stroke-width="2.2" stroke-linecap="round"/><path d="M60 42 Q48 36 40 28" fill="none" stroke="#7FBF8A" stroke-width="2.2" stroke-linecap="round"/><path d="M60 58 Q72 52 80 44" fill="none" stroke="#7FBF8A" stroke-width="2.2" stroke-linecap="round"/><path d="M60 58 Q48 52 40 44" fill="none" stroke="#7FBF8A" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 C66 72 71 80 71 88 C71 95 66 100 60 100 C54 100 49 95 49 88 C49 80 54 72 60 62Z" fill="#E0A526"/></svg>
+  <span id="pie"></span>
+</footer>
+
+{{SCRIPTS}}
+<script>
+(function () {
+'use strict';
+const E = window.BIJAO, R = E.REGISTRY, fmt = E.fmt;
+const $ = id => document.getElementById(id), D = window.BIJAO_DATA;
+let idA = 'v1', p = E.defaults('v1'), sim = null;
+
+// ---------- utilidades de gráfica (canvas, sin dependencias)
+function lienzo(c) {
+  const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = +(c.dataset.alto = c.dataset.alto || c.getAttribute('height')); // alto base fijo (c.height cambia el atributo)
+  c.width = w * dpr; c.height = h * dpr; c.style.height = h + 'px';
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+function ejes(L, xl, yl, xlab, ylab, m) {
+  m = m || { l: 46, r: 10, t: 8, b: 34 };
+  const { g, w, h } = L, X = x => m.l + (x - xl[0]) / (xl[1] - xl[0]) * (w - m.l - m.r), Y = y => h - m.b - (y - yl[0]) / (yl[1] - yl[0]) * (h - m.t - m.b);
+  g.strokeStyle = '#E2D8C6'; g.fillStyle = '#6B5B4E'; g.font = '11px Arial'; g.lineWidth = 1;
+  const tx = tick(xl), ty = tick(yl);
+  tx.forEach(v => { g.beginPath(); g.moveTo(X(v), m.t); g.lineTo(X(v), h - m.b); g.stroke(); g.textAlign = 'center'; g.fillText(fmtT(v), X(v), h - m.b + 14); });
+  ty.forEach(v => { g.beginPath(); g.moveTo(m.l, Y(v)); g.lineTo(w - m.r, Y(v)); g.stroke(); g.textAlign = 'right'; g.fillText(fmtT(v), m.l - 4, Y(v) + 4); });
+  g.strokeStyle = '#24170F'; g.strokeRect(m.l, m.t, w - m.l - m.r, h - m.t - m.b);
+  g.fillStyle = '#24170F'; g.textAlign = 'center'; g.fillText(xlab, (m.l + w - m.r) / 2, h - 4);
+  g.save(); g.translate(11, (m.t + h - m.b) / 2); g.rotate(-Math.PI / 2); g.fillText(ylab, 0, 0); g.restore();
+  return { X, Y, m };
+}
+function tick(l) { const span = l[1] - l[0], st = Math.pow(10, Math.floor(Math.log10(span / 5))); const s = [1, 2, 5, 10].map(k => k * st).find(k => span / k <= 7); const o = []; for (let v = Math.ceil(l[0] / s) * s; v <= l[1] + 1e-9; v += s) o.push(+v.toFixed(6)); return o; }
+function fmtT(v) { return (Math.abs(v) < 1 && v !== 0 ? v.toFixed(2) : String(+v.toFixed(2))).replace('.', ','); }
+function linea(g, xs, ys, X, Y, color, w, dash) { g.strokeStyle = color; g.lineWidth = w || 1.6; g.setLineDash(dash || []); g.beginPath(); for (let i = 0; i < xs.length; i++) { const x = X(xs[i]), y = Y(ys[i]); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]); }
+
+// ---------- M2: deslizadores generados desde la ficha del registro
+function construirSliders() {
+  const box = $('sliders'); box.innerHTML = '';
+  const pr = R[idA].params;
+  for (const k in pr) {
+    if (k === 'seed' || (idA === 'lit-Allen1998' && (k === 'ths' || k === 'thon' || k === 'thoff'))) continue;
+    const [val, un, mn, mx, lab] = pr[k];
+    const st = (mx - mn) > 50 ? 5 : (mx - mn) > 5 ? 0.1 : 0.005;
+    box.insertAdjacentHTML('beforeend', `<label class="sl">${lab} [${un}] <span class="v" id="v_${k}"></span></label><input type="range" id="s_${k}" min="${mn}" max="${mx}" step="${st}" value="${p[k]}">`);
+    $('s_' + k).addEventListener('input', e => { p[k] = +e.target.value; if (R[idA].derivar) R[idA].derivar(p); actualizar(); });
+  }
+}
+function pintarValores() { for (const k in p) { const v = $('v_' + k); if (v) { v.textContent = fmt(p[k], p[k] >= 50 ? 0 : (p[k] < 1 ? 3 : 1)); $('s_' + k).value = p[k]; } } }
+
+function escenario(e) {
+  p = E.defaults(idA);
+  if (e === '2') p.P = p.P * 0.8;
+  if (e === '3') p.P = p.ETmax - 0.05;
+  if (e === '3b') { p.P = 2; p.u = 3; p.thon = E.thEq(2, p) + 0.003; }
+  if (e === '4') p.thon = p.ths;
+  if (e === 'rec') Object.assign(p, D.metricas.decision_recomendada);
+  if (e === 'lit') { const f = E.defaults('lit-Allen1998'); p.Zr = f.Zr; p.ths = f.ths; if (idA !== 'lit-Allen1998') { p.thon = f.ths; p.thoff = f.thfc; } }
+  if (R[idA].derivar && e !== 'lit' && e !== 'rec') R[idA].derivar(p);
+  document.querySelectorAll('#escenarios button').forEach(b => b.classList.toggle('act', b.dataset.e === e));
+  pintarValores(); actualizar();
+}
+
+// ---------- decisión (escena del Shark Faro)
+function decision() {
+  const th = +$('sensor').value; $('vSensor').textContent = fmt(th, 3) + ' m³/m³';
+  const L = E.diasAnticipacion(th, p), sem = $('semaforo');
+  $('dias').textContent = isFinite(L) ? fmt(L, 1) : '∞';
+  sem.style.background = !isFinite(L) || L > 5 ? 'var(--ok)' : L >= 3 ? 'var(--ambar)' : 'var(--rojo)';
+  const margen = p.thon - p.ths;
+  $('reco').innerHTML = (margen >= 0
+    ? `Con <b>θon = ${fmt(p.thon, 3)}</b> la bomba enciende <b>antes</b> del estrés (θ* = ${fmt(p.ths, 3)}). `
+    : `<b style="color:var(--rojo)">Cuidado:</b> θon = ${fmt(p.thon, 3)} está por debajo de θ* = ${fmt(p.ths, 3)}. El cacao sufre estrés antes de que la bomba se entere. `)
+    + (p.P + p.u <= p.ETmax ? `<b style="color:var(--rojo)">La lámina de riego no alcanza</b> (P + u ≤ ETmax).` : `Recomendación: encender con θon ≥ θ* y apagar en θoff = ${fmt(p.thoff, 2)}.`);
+  const rec = D.metricas.decision_recomendada;
+  if (R[idA].lluvia === 'poisson' && p.u < rec.u) $('reco').innerHTML += ` Con aguaceros conviene una lámina u de al menos <b>${fmt(rec.u, 1)} mm/d</b> y θon = <b>${fmt(rec.thon, 2)}</b>.`;
+  const msg = !isFinite(L) ? 'La lluvia cubre lo que el cacao transpira. No hace falta regar esta semana.'
+    : L <= 3 ? `Faltan ${fmt(L, 0)} días para que su cacao entre en estrés. Prepare la bomba y riegue antes del ${dia(L)}.`
+    : `Su suelo aguanta unos ${fmt(L, 0)} días sin agua extra. Revise el sensor el ${dia(Math.max(L - 3, 1))}.`;
+  $('whats').innerHTML = `<b>Nodito · WhatsApp</b><br>${msg}`;
+}
+function dia(n) { const d = new Date(); d.setDate(d.getDate() + Math.floor(n)); return d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'short' }); }
+
+// ---------- M3
+function dibujarSim() {
+  const tf = +$('tf').value; $('vTf').textContent = tf + ' d';
+  sim = E.simular(idA, p, { tf, th0: 0.26 });
+  const L = lienzo($('cTh')), yl = [0.10, R[idA].lluvia === 'poisson' ? 0.46 : 0.34];
+  const { X, Y, m } = ejes(L, [0, tf], yl, 'tiempo [d]', 'θ [m³/m³]', { l: 46, r: 10, t: 8, b: 46 });
+  const g = L.g;
+  g.fillStyle = 'rgba(178,58,72,0.10)'; g.fillRect(m.l, Y(p.ths), L.w - m.l - m.r, Y(yl[0]) - Y(p.ths));
+  [[p.thon, 'θon', '#2F6B3B'], [p.thoff, 'θoff', '#2F6B3B'], [p.ths, 'θ*', '#B23A48'], [p.thw, 'θw', '#6B5B4E']].forEach(([v, t, c]) => { linea(g, [0, tf], [v, v], X, Y, c, 1, [4, 3]); g.fillStyle = c; g.textAlign = 'left'; g.fillText(t, X(tf) - 30, Y(v) - 3); });
+  // franja de la bomba
+  g.fillStyle = '#2F6B3B';
+  for (let i = 1; i < sim.T.length; i++) if (sim.Q[i] === 1) g.fillRect(X(sim.T[i - 1]), L.h - 30, Math.max(X(sim.T[i]) - X(sim.T[i - 1]), 0.6), 6);
+  g.fillStyle = '#6B5B4E'; g.fillText('bomba', 4, L.h - 24);
+  if (sim.eventos.length) { g.fillStyle = '#1F6F8B'; sim.eventos.forEach(([t, h]) => g.fillRect(X(t), m.t, 1.2, Math.min(h, 40) * 0.6)); }
+  linea(g, sim.T, sim.TH, X, Y, '#1F6F8B', 1.8);
+  const fe = E.fraccionEstres(sim, p), pa = E.periodoAnalitico(p);
+  $('metodo').innerHTML = `Método: RK4 con paso h = 0,05 d y cada conmutación del relé localizada por bisección (tolerancia 10⁻¹² d). Conmutaciones: ${sim.sw.length}. Tiempo en estrés (2.ª mitad): <b>${fmt(100 * fe, 1)} %</b>.` + (R[idA].lluvia === 'media' && isFinite(pa.T) ? ` Período analítico del ciclo: <b>${fmt(pa.T, 1)} d</b>.` : '') + (sim.eventos.length ? ` Barras azules arriba: ${sim.eventos.length} aguaceros (λ = ${fmt(p.lam, 2)}/d).` : '');
+}
+// ---------- M4
+function dibujarAtlas() {
+  let L = lienzo($('cBif')), xl = [0, 8], yl = [0.10, 0.34];
+  let A = ejes(L, xl, yl, 'lluvia efectiva P [mm/d]', 'θ de equilibrio'), g = L.g;
+  const xs1 = [], ys1 = [], xs2 = [], ys2 = [];
+  for (let P = 0; P < p.ETmax; P += 0.02) { xs1.push(P); ys1.push(E.thEq(P, p)); }
+  for (let P = p.ETmax + 0.001; P <= 8; P += 0.02) { xs2.push(P); ys2.push(Math.min(E.thEq(P, p), 0.34)); }
+  linea(g, xs1, ys1, A.X, A.Y, '#2A6FB8', 2); linea(g, xs2, ys2, A.X, A.Y, '#2A6FB8', 2);
+  linea(g, [p.ETmax, p.ETmax], [p.ths, p.thfc], A.X, A.Y, '#B5801E', 3); // meseta degenerada (c1n)
+  g.fillStyle = '#6E5BA8'; rombo(g, A.X(p.ETmax), A.Y(p.ths)); rombo(g, A.X(p.ETmax), A.Y(p.thfc));
+  g.fillStyle = '#B5801E'; g.textAlign = 'left'; g.fillText('meseta P = ETmax', A.X(p.ETmax) + 6, A.Y((p.ths + p.thfc) / 2));
+  g.fillStyle = '#A34E00'; const ye = isFinite(E.thEq(p.P, p)) ? E.thEq(p.P, p) : p.ths; punto(g, A.X(p.P), A.Y(ye));
+  // regímenes (P, θon)
+  L = lienzo($('cReg')); xl = [0, 6]; yl = [0.12, 0.30];
+  A = ejes(L, xl, yl, 'lluvia efectiva P [mm/d]', 'umbral θon'); g = L.g;
+    for (let i = 0; i < 120; i++) for (let j = 0; j < 60; j++) {
+    const P = xl[0] + (i + 0.5) / 120 * (xl[1] - xl[0]), th = yl[0] + (j + 0.5) / 60 * (yl[1] - yl[0]);
+    let c;
+    if (P >= p.ETmax) c = 'rgba(42,111,184,0.20)';              // no hace falta riego
+    else if (th <= E.thEq(P, p)) c = 'rgba(178,58,72,0.28)';    // la bomba nunca enciende: estrés crónico
+    else if (th < p.ths) c = 'rgba(224,165,38,0.35)';           // ciclo con estrés
+    else c = 'rgba(47,107,59,0.25)';                            // ciclo sin estrés
+    g.fillStyle = c; g.fillRect(A.X(P) - (A.X(0.05) - A.X(0)) / 2 - 0.5, A.Y(th) - 2, (A.X(xl[1]) - A.X(0)) / 120 + 1, (A.Y(yl[0]) - A.Y(yl[1])) / 60 + 1);
+  }
+  const xs = [], ys = []; for (let P = 0; P < p.ETmax; P += 0.02) { xs.push(P); ys.push(E.thEq(P, p)); }
+  linea(g, xs, ys, A.X, A.Y, '#B5801E', 2);
+  linea(g, [0, p.ETmax], [p.ths, p.ths], A.X, A.Y, '#C2566B', 1.5, [4, 3]);
+  g.fillStyle = '#6E5BA8'; rombo(g, A.X(p.ETmax), A.Y(p.ths));
+  g.fillStyle = '#24170F'; g.font = '11px Arial'; g.textAlign = 'left';
+  g.fillText('ciclo sin estrés', A.X(0.2), A.Y(0.285)); g.fillText('ciclo con estrés', A.X(2.6), A.Y(p.ths - 0.012));
+  g.fillText('bomba nunca enciende', A.X(0.15), A.Y(0.127)); g.fillText('no hace falta', A.X(Math.min(p.ETmax, 5.9) + 0.05), A.Y(0.20));
+  g.fillStyle = '#A34E00'; punto(g, A.X(Math.min(p.P, 5.95)), A.Y(Math.min(Math.max(p.thon, 0.121), 0.299)));
+}
+function rombo(g, x, y) { g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 6, y); g.lineTo(x, y + 6); g.lineTo(x - 6, y); g.closePath(); g.fill(); }
+function punto(g, x, y) { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
+
+// ---------- M5 comparador
+function comparador() {
+  const a = $('cmpA').value, b = $('cmpB').value, base = E.defaults(a), c = M5.comparar(a, b, base, { tf: 200 }), L = lienzo($('cCmp'));
+  const { X, Y } = ejes(L, [0, 200], [0.10, 0.46], 'tiempo [d]', 'θ [m³/m³]'), g = L.g;
+  linea(g, [0, 200], [base.ths, base.ths], X, Y, '#B23A48', 1, [4, 3]);
+  linea(g, c.ra.T, c.ra.TH, X, Y, '#8A8178', 2.4); linea(g, c.rb.T, c.rb.TH, X, Y, '#1F6F8B', 1.8, [6, 3]);
+  $('cmpTabla').innerHTML = M5.tabla(a, b, c);
+}
+function pestana(t) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('act', x.id === t));
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('act', x.dataset.t === t));
+  if (t === 'm5') comparador();
+}
+
+// ---------- S3* verificación
+function verificacion() {
+  const r = E.verificar(), tb = document.querySelector('#tVerif tbody');
+  tb.innerHTML = r.map(x => `<tr><td>${x.nombre}</td><td class="${x.ok ? 'ok' : 'no'}">${x.ok ? 'pasa' : 'falla'}</td><td>${x.detalle}</td></tr>`).join('');
+  const ok = r.every(x => x.ok), n = r.filter(x => x.ok).length;
+  $('bVerif').textContent = ok ? 'Verificado ×2 ✓' : `Verificación ${n}/${r.length}`;
+  $('bVerif').className = 'badge ' + (ok ? 'ok' : 'no');
+  $('vEstado').textContent = `${n}/${r.length} pasan`; $('vEstado').className = 'estado ' + (ok ? 'verde' : 'rojo');
+}
+
+let pend = null;
+function actualizar() { pintarValores(); decision(); clearTimeout(pend); pend = setTimeout(() => { dibujarSim(); dibujarAtlas(); }, 30); }
+
+// ---------- arranque
+$('m1').innerHTML = M1.cabecera(D.identidad, D.trl, 'v' + R.v1.semver);
+$('selA').innerHTML = M5.selector('v1'); $('cmpA').innerHTML = M5.selector('v0'); $('cmpB').innerHTML = M5.selector('v1');
+$('lit').innerHTML = M6.panel(D.literatura, D.metricas); $('met').innerHTML = M7.panel(D.metricas); $('trl').innerHTML = M8.panel(D.trl);
+$('pie').textContent = `${D.identidad.dashboard} · ${D.identidad.autor} · ${D.identidad.respaldo} · Maestría en Ingeniería, Universidad del Magdalena`;
+['cmpA', 'cmpB'].forEach(i => $(i).addEventListener('change', comparador));
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => pestana(b.dataset.t)));
+const desdeHash = () => { const h = location.hash.slice(1); if (['m5', 'm6', 'm7', 'm8'].includes(h)) { pestana(h); $('tabs').scrollIntoView(); } };
+window.addEventListener('hashchange', desdeHash);
+$('selA').addEventListener('change', e => { idA = e.target.value; p = E.defaults(idA); $('bVer').textContent = 'BIJAO-Core ' + (R[idA].externa ? idA : 'v' + R[idA].semver); construirSliders(); escenario('1'); });
+document.querySelectorAll('#escenarios button').forEach(b => b.addEventListener('click', () => escenario(b.dataset.e)));
+$('sensor').addEventListener('input', decision);
+$('tf').addEventListener('input', actualizar);
+window.addEventListener('resize', () => { dibujarSim(); dibujarAtlas(); if ($('m5').classList.contains('act')) comparador(); });
+construirSliders(); escenario('1'); pestana('m5'); desdeHash();
+setTimeout(verificacion, 50);
+})();
+</script>
+</body>
+</html>

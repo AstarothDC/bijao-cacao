@@ -1,0 +1,252 @@
+{
+  "fecha": "2026-12-15",
+  "equipo": "AMD Ryzen 9 270 w/ Radeon 780M Graphics · Node v24.19.0 · win32",
+  "script": "scripts/calcular_metricas.js",
+  "umbrales": {
+    "error": 0.01,
+    "tiempo_s": 1,
+    "R_verde": 0.9,
+    "R_ambar": 0.7
+  },
+  "conclusion": "Con la decisión recomendada el cacao pasa menos del 1 % del tiempo en estrés",
+  "decision_recomendada": {
+    "thon": 0.25,
+    "u": 4
+  },
+  "como_se_eligio": "La menor lámina u y el menor θon que evitan el estrés en las tres versiones con sus valores por defecto (v1 con el promedio de diez historias de lluvia). No se eligió para subir R.",
+  "versiones": {
+    "v0": {
+      "error": {
+        "valor": 5e-8,
+        "def": "error relativo del período numérico frente al analítico",
+        "rmse_theta": 6e-8,
+        "umbral": 0.01
+      },
+      "tiempo": {
+        "t50_s": 0.001089,
+        "t95_s": 0.001219,
+        "n": 20
+      },
+      "robustez": {
+        "R": 0.885,
+        "N": 209,
+        "R_numerica": 1,
+        "R_parametros": 0.88,
+        "numericas": {
+          "paso h = 0,05 y h/2": "2/2",
+          "tolerancia de conmutación 1e-6 y 1e-9 d": "2/2",
+          "tres condiciones iniciales": "3/3",
+          "barrido de ida y vuelta en θon": "2/2"
+        },
+        "uno_a_uno": {
+          "Zr": [
+            true,
+            true
+          ],
+          "ETmax": [
+            true,
+            true
+          ],
+          "ths": [
+            true,
+            false
+          ],
+          "P": [
+            true,
+            true
+          ]
+        },
+        "R_otras_decisiones": {
+          "θon 0.20 y u 3": 0.335,
+          "θon 0.24 y u 3": 0.689,
+          "θon 0.25 y u 3": 0.751
+        }
+      },
+      "estres_pct": {
+        "por_defecto": 18.7,
+        "con_decision_recomendada": 0
+      },
+      "dias_aviso": 4,
+      "utilidad": {
+        "decision_minima": {
+          "thon": 0.22,
+          "u": 3
+        },
+        "cambia_decision": true,
+        "comparada_con": "lit-Allen1998",
+        "arrepentimiento": {
+          "v1": 151.4,
+          "lit-Allen1998": 89.3
+        },
+        "unidad": "días de estrés al año si se usa la decisión de esta versión y la realidad es la otra",
+        "confianza_1a5": 3,
+        "confianza_simulada": true,
+        "nota": "SIMULADA (no es una persona real). Por temas de tiempo la validación con una cooperativa real queda para una próxima revisión."
+      }
+    },
+    "v1": {
+      "error": {
+        "valor": 0.0000017,
+        "def": "RMSE de θ frente a la solución con paso h/10, dividido por θ* (los aguaceros no tienen solución analítica)",
+        "rmse_theta": 3.8e-7,
+        "umbral": 0.01
+      },
+      "tiempo": {
+        "t50_s": 0.00061,
+        "t95_s": 0.000907,
+        "n": 20
+      },
+      "robustez": {
+        "R": 0.526,
+        "N": 209,
+        "R_numerica": 1,
+        "R_parametros": 0.505,
+        "numericas": {
+          "paso h = 0,05 y h/2": "2/2",
+          "tolerancia de conmutación 1e-6 y 1e-9 d": "2/2",
+          "tres condiciones iniciales": "3/3",
+          "barrido de ida y vuelta en θon": "2/2"
+        },
+        "uno_a_uno": {
+          "Zr": [
+            false,
+            true
+          ],
+          "ETmax": [
+            true,
+            false
+          ],
+          "ths": [
+            true,
+            false
+          ],
+          "P": [
+            true,
+            true
+          ]
+        },
+        "R_otras_decisiones": {
+          "θon 0.20 y u 3": 0,
+          "θon 0.24 y u 3": 0.033,
+          "θon 0.25 y u 3": 0.043
+        }
+      },
+      "estres_pct": {
+        "por_defecto": 47,
+        "con_decision_recomendada": 0.5
+      },
+      "dias_aviso": 4,
+      "utilidad": {
+        "decision_minima": {
+          "thon": 0.25,
+          "u": 4
+        },
+        "cambia_decision": true,
+        "comparada_con": "lit-Allen1998",
+        "arrepentimiento": {
+          "v0": 0,
+          "lit-Allen1998": 0
+        },
+        "unidad": "días de estrés al año si se usa la decisión de esta versión y la realidad es la otra",
+        "confianza_1a5": 3,
+        "confianza_simulada": true,
+        "nota": "SIMULADA (no es una persona real). Por temas de tiempo la validación con una cooperativa real queda para una próxima revisión."
+      }
+    },
+    "lit-Allen1998": {
+      "error": {
+        "valor": 0.00895,
+        "def": "error relativo máximo frente a la tabla publicada del Ejemplo 37 de FAO-56 (diez días)",
+        "rmse_theta": 0,
+        "balance_diario": 0.00054,
+        "umbral": 0.01
+      },
+      "tiempo": {
+        "t50_s": 0.000483,
+        "t95_s": 0.000759,
+        "n": 20
+      },
+      "robustez": {
+        "R": 0.766,
+        "N": 209,
+        "R_numerica": 1,
+        "R_parametros": 0.755,
+        "numericas": {
+          "paso h = 0,05 y h/2": "2/2",
+          "tolerancia de conmutación 1e-6 y 1e-9 d": "2/2",
+          "tres condiciones iniciales": "3/3",
+          "barrido de ida y vuelta en θon": "2/2"
+        },
+        "uno_a_uno": {
+          "Zr": [
+            true,
+            true
+          ],
+          "ETmax": [
+            true,
+            true
+          ],
+          "ths": [
+            true,
+            false
+          ],
+          "P": [
+            true,
+            true
+          ]
+        },
+        "R_otras_decisiones": {
+          "θon 0.20 y u 3": 0.383,
+          "θon 0.24 y u 3": 0.55,
+          "θon 0.25 y u 3": 0.646
+        }
+      },
+      "estres_pct": {
+        "por_defecto": 0,
+        "con_decision_recomendada": 0
+      },
+      "dias_aviso": 5.3,
+      "utilidad": {
+        "decision_minima": {
+          "thon": 0.25,
+          "u": 3
+        },
+        "cambia_decision": true,
+        "comparada_con": "v1",
+        "arrepentimiento": {
+          "v0": 0,
+          "v1": 97
+        },
+        "unidad": "días de estrés al año si se usa la decisión de esta versión y la realidad es la otra",
+        "confianza_1a5": 3,
+        "confianza_simulada": true,
+        "nota": "SIMULADA (no es una persona real). Por temas de tiempo la validación con una cooperativa real queda para una próxima revisión."
+      }
+    }
+  },
+  "sensibilidad_dias_aviso": {
+    "base": 4,
+    "desde": "θ = 0,28 sin lluvia, v0",
+    "ths": [
+      6.93,
+      1.07
+    ],
+    "Zr": [
+      3.2,
+      4.8
+    ],
+    "ETmax": [
+      5,
+      3.33
+    ]
+  },
+  "confianza": {
+    "simulada": true,
+    "valor_1a5": 3,
+    "persona": "Gerente técnica de una cooperativa cacaotera de la Sierra Nevada (personaje simulado con IA, el mismo del mapa de empatía)",
+    "fecha": "2026-12-15",
+    "justificacion": "Entiendo el aviso y el umbral, y con eso puedo organizar las bombas de la semana. No le doy más porque la robustez con aguaceros está en rojo y los datos no son de un lote nuestro. Antes pediría un piloto con lote testigo.",
+    "aviso": "SIMULADA (no es una persona real). Por temas de tiempo la validación con una cooperativa real queda para una próxima revisión.",
+    "alcance": "Es una sola nota para la decisión recomendada. Se repite en las tres versiones."
+  }
+}

@@ -1,0 +1,23 @@
+/* BIJAO · Design System · tokens (modo claro y oscuro) · un paquete M&S 2026-II · PROTOPIA */
+:root {
+  --marca-primario: #5B3A29;   /* cacao tostado */
+  --marca-secundario: #2F6B3B; /* hoja de bijao */
+  --marca-acento: #E0A526;     /* mazorca madura */
+  --marca-agua: #1F6F8B;       /* agua del suelo */
+  --neutro-claro: #F6F1E7;     /* arena de la Sierra */
+  --neutro-oscuro: #24170F;    /* noche de cafetal */
+  --sem-estable: #2A6FB8;      /* línea continua */
+  --sem-inestable: #B23A48;    /* línea punteada */
+  --sem-bifurcacion: #6E5BA8;  /* rombo */
+  --sem-alerta: #A34E00;       /* triángulo */
+  --c1s: #2A7DB8; --c1n: #B5801E; --c2s: #7C6BB0; --c2n: #C2566B; /* colores del Atlas del curso */
+  --fondo: var(--neutro-claro); --texto: var(--neutro-oscuro); --panel: #FFFFFF; --borde: #E2D8C6; --tenue: #6B5B4E;
+  --fuente-titulo: "Archivo Narrow", "Arial Narrow", Arial, sans-serif;
+  --fuente-texto: "Arial Narrow", Arial, sans-serif;
+  --fuente-codigo: "JetBrains Mono", Consolas, monospace;
+  --radio: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --fondo: #1A110B; --texto: #F6F1E7; --panel: #2A1D14; --borde: #4A3829; --tenue: #C9B9A6;
+          --marca-primario: #E0A526; --marca-secundario: #7FBF8A; --marca-agua: #6FB7D1; --sem-alerta: #F0A050; }
+}

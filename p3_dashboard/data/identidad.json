@@ -1,0 +1,13 @@
+{
+  "paquete": "BIJAO",
+  "dashboard": "Radar BIJAO",
+  "usuario": "El agricultor y la gerencia de la cooperativa cacaotera de la Sierra Nevada",
+  "decision": "Cuándo regar y con qué umbral encender la bomba",
+  "horizonte": "cada semana",
+  "decision_en_una_frase": "La gerencia de la cooperativa decide cuándo encender la bomba cada semana. Mueve el umbral θon y la lámina u, y mira los días de aviso. Si se equivoca, el cacao pasa días en estrés hídrico.",
+  "proposito": "Para la cooperativa cacaotera que decide cuándo regar, BIJAO fija el umbral de la bomba y avisa el estrés con anticipación. A diferencia de FAO-56, modela la histéresis. Lo sabremos cuando avise cuatro días antes.",
+  "autor": "E12 Dilan Cabas",
+  "modelo": "BIJAO-Core",
+  "tablero_version": "v1.0.0-rc",
+  "respaldo": "un paquete M&S 2026-II · PROTOPIA"
+}

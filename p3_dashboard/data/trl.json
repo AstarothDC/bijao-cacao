@@ -1,0 +1,34 @@
+{
+  "actual": 3,
+  "fecha": "2026-12-15",
+  "escalera": ["Principios básicos", "Concepto formulado", "Prueba de concepto", "Validación en laboratorio", "Validación en entorno relevante", "Prototipo demostrado"],
+  "evidencia": {
+    "1": [{"que": "Pregunta Faro y propósito", "enlace": "README.md"}],
+    "2": [{"que": "Modelo Semilla con ecuaciones", "enlace": "p1_modelo/modelos/modelo_v0.m"}, {"que": "Supuestos y su efecto", "enlace": "p1_modelo/supuestos.md"}],
+    "3": [{"que": "Verificación ×2 (8 pruebas)", "enlace": "tests/test_verificacion_x2.js"}, {"que": "Lámina A01 del Atlas", "enlace": "p2_atlas/A1_codim1.png"}]
+  },
+  "avance_siguiente": [
+    {"que": "Contraste con FAO-56 (reproduce el Ejemplo 37)", "enlace": "tests/test_p3.js", "listo": true},
+    {"que": "Error, tiempo y robustez por script", "enlace": "p3_dashboard/data/metricas.json", "listo": true},
+    {"que": "Confianza de una persona real que decide (hoy solo hay una nota simulada)", "enlace": "p3_dashboard/data/confianza.json", "listo": false},
+    {"que": "Demo de la bina sin ayuda", "enlace": "docs/guion_demo_bina.md", "listo": false}
+  ],
+  "hitos": [
+    {
+      "trl": 4,
+      "entregable": "Contraste con FAO-56 y metricas.json con las cuatro métricas completas",
+      "criterio": "Error menor al 1 % frente a la tabla publicada, confianza registrada por una persona real de la cooperativa y al menos 4 de 5 «sí» en la demo de la bina",
+      "fecha": "2026-12-22",
+      "riesgo": "No conseguir a tiempo a la persona de la cooperativa. Plan B: mantener TRL 3 y pasar el hito a la próxima revisión",
+      "recurso": "Una hora con mi bina y una llamada con una cooperativa"
+    },
+    {
+      "trl": 5,
+      "entregable": "Serie real de sensor capacitivo y pluviómetro en un lote de cacao, con θ*, Zr y ETmax calibrados (v3)",
+      "criterio": "RMSE de θ menor a 0,02 m³/m³ durante 30 días que el modelo no usó para calibrar",
+      "fecha": "2027-03-31",
+      "riesgo": "Falla del sensor o falta de señal en la finca. Plan B: registro local y descarga manual cada semana",
+      "recurso": "60 HMP, un sensor capacitivo, un pluviómetro y un lote prestado"
+    }
+  ]
+}

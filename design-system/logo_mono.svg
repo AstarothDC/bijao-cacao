@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Logo BIJAO">
+  <path d="M60 4 C98 28 102 82 60 116 C18 82 22 28 60 4Z" fill="#24170F"/>
+  <path d="M60 12 L60 64" stroke="#F6F1E7" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M60 42 Q72 36 80 28" fill="none" stroke="#F6F1E7" stroke-width="2.2" stroke-linecap="round"/><path d="M60 42 Q48 36 40 28" fill="none" stroke="#F6F1E7" stroke-width="2.2" stroke-linecap="round"/><path d="M60 58 Q72 52 80 44" fill="none" stroke="#F6F1E7" stroke-width="2.2" stroke-linecap="round"/><path d="M60 58 Q48 52 40 44" fill="none" stroke="#F6F1E7" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 C66 72 71 80 71 88 C71 95 66 100 60 100 C54 100 49 95 49 88 C49 80 54 72 60 62Z" fill="#F6F1E7"/>
+</svg>

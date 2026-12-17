@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar BIJAO · Dashboard v1.0.0-rc</title>
+<link rel="icon" href="../design-system/favicon.png">
+<style>
+:root {
+  --marca-primario:#5B3A29; --marca-secundario:#2F6B3B; --marca-acento:#E0A526; --marca-agua:#1F6F8B;
+  --neutro-claro:#F6F1E7; --neutro-oscuro:#24170F;
+  --sem-estable:#2A6FB8; --sem-inestable:#B23A48; --sem-bifurcacion:#6E5BA8; --sem-alerta:#A34E00;
+  --c1n:#B5801E; --c2n:#C2566B;
+  --fondo:#F6F1E7; --texto:#24170F; --panel:#FFFFFF; --borde:#E2D8C6; --tenue:#6B5B4E;
+  --ok:#2F6B3B; --ambar:#A34E00; --rojo:#B23A48;
+}
+* { box-sizing: border-box; }
+body { margin:0; background:var(--fondo); color:var(--texto); font-family:"Arial Narrow", Arial, sans-serif; font-size:15px; }
+h2 { font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif; font-size:17px; margin:0 0 8px; color:var(--marca-primario); display:flex; gap:8px; align-items:center; }
+h2 .m { font-size:11px; background:var(--marca-primario); color:#fff; border-radius:6px; padding:1px 6px; font-family:Arial, sans-serif; }
+h2 .estado { margin-left:auto; font-size:11px; border-radius:6px; padding:1px 7px; font-family:Arial,sans-serif; color:#fff; }
+.verde { background:var(--ok); } .ambar { background:var(--ambar); } .rojo { background:var(--rojo); }
+header { background:var(--neutro-oscuro); color:var(--neutro-claro); padding:12px 20px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+header svg { width:54px; height:54px; flex:none; }
+header .nom { font-family:"Archivo Narrow","Arial Narrow",Arial,sans-serif; font-size:26px; font-weight:700; letter-spacing:.5px; }
+header .nom span { color:var(--marca-acento); }
+header .sub { font-size:13px; color:#d9cbb6; max-width:640px; }
+.badges { margin-left:auto; display:flex; gap:6px; flex-wrap:wrap; }
+.badge { font-family:Arial,sans-serif; font-size:11px; font-weight:700; border-radius:12px; padding:4px 10px; background:#3a2a1f; color:var(--neutro-claro); border:1px solid #5a4636; }
+.badge.ok { background:var(--marca-secundario); border-color:var(--marca-secundario); }
+.badge.no { background:var(--rojo); border-color:var(--rojo); }
+.badge.trl { background:var(--marca-acento); color:var(--neutro-oscuro); border-color:var(--marca-acento); }
+main { display:grid; grid-template-columns: 320px 1fr; gap:14px; padding:14px 20px; }
+.col { display:flex; flex-direction:column; gap:14px; min-width:0; }
+.card { background:var(--panel); border:1px solid var(--borde); border-radius:10px; padding:12px 14px; }
+.decision { display:grid; grid-template-columns: 170px 1fr; gap:14px; align-items:center; }
+.semaforo { text-align:center; border-radius:10px; padding:10px; color:#fff; }
+.semaforo .num { font-size:42px; font-weight:700; line-height:1; font-family:Arial,sans-serif; }
+.semaforo .lab { font-size:13px; }
+.whats { background:#e7f3e3; border-radius:10px; padding:8px 12px; font-size:14px; border-left:4px solid var(--marca-secundario); }
+.whats b { color:var(--marca-secundario); }
+label.sl { display:block; margin:7px 0 2px; font-size:13px; }
+label.sl .v { float:right; font-family:Consolas,monospace; color:var(--marca-primario); }
+input[type=range] { width:100%; accent-color:var(--marca-primario); }
+select, button { font-family:inherit; font-size:14px; }
+select { width:100%; padding:4px; border:1px solid var(--borde); border-radius:6px; background:#fff; }
+.esc { display:flex; flex-wrap:wrap; gap:5px; margin:6px 0; }
+.esc button { border:1px solid var(--marca-primario); background:#fff; color:var(--marca-primario); border-radius:14px; padding:3px 9px; cursor:pointer; font-size:12.5px; }
+.esc button:hover, .esc button.act { background:var(--marca-primario); color:#fff; }
+canvas { width:100%; display:block; }
+.nota { font-size:12px; color:var(--tenue); margin-top:4px; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+table { border-collapse:collapse; width:100%; font-size:13px; }
+th { background:var(--neutro-oscuro); color:#fff; text-align:left; padding:5px 7px; font-family:Arial,sans-serif; font-size:12px; }
+td { padding:4px 7px; vertical-align:top; }
+tr:nth-child(even) td { background:#f6f1e7; }
+td.ok { color:var(--ok); font-weight:700; } td.no { color:var(--rojo); font-weight:700; }
+.kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+.kpi { border:1px solid var(--borde); border-radius:8px; padding:8px; }
+.kpi .t { font-size:12px; color:var(--tenue); }
+.kpi .n { font-size:24px; font-weight:700; font-family:Arial,sans-serif; color:var(--marca-primario); }
+.kpi .d { font-size:11.5px; color:var(--tenue); }
+.trl { display:flex; gap:3px; margin:6px 0; }
+.trl div { flex:1; text-align:center; font-size:11px; padding:6px 2px; border-radius:5px; background:#efe7d8; color:var(--tenue); }
+.trl div.hecho { background:var(--marca-secundario); color:#fff; }
+.trl div.actual { background:var(--marca-acento); color:var(--neutro-oscuro); font-weight:700; }
+.trl div.meta { outline:2px dashed var(--marca-primario); }
+.cita { font-size:13px; padding-left:18px; text-indent:-18px; }
+code { font-family:Consolas,monospace; font-size:12.5px; background:#f1eadc; padding:0 4px; border-radius:4px; }
+.legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--tenue); margin-top:4px; }
+.legend i { display:inline-block; width:18px; height:0; border-top:3px solid; vertical-align:middle; margin-right:4px; }
+footer { padding:10px 20px 20px; font-size:12px; color:var(--tenue); display:flex; gap:10px; align-items:center; }
+footer svg { width:20px; height:20px; }
+a { color:var(--marca-agua); }
+@media (max-width: 980px) { main { grid-template-columns:1fr; } .grid2, .kpis { grid-template-columns:1fr 1fr; } .decision { grid-template-columns:1fr; } }
+header .txt { flex:1; min-width:320px; }
+header .dec { font-size:16px; margin:2px 0 4px; color:var(--neutro-claro); } header .dec b { color:#fff; }
+header .sub { max-width:860px; }
+a.badge { text-decoration:none; }
+h3 { font-size:15px; color:var(--marca-primario); margin:10px 0 6px; }
+.tabs { display:flex; gap:4px; flex-wrap:wrap; }
+.tabs button { border:1px solid var(--borde); border-bottom:0; background:#efe7d8; color:var(--neutro-oscuro); padding:8px 16px; border-radius:8px 8px 0 0; font-size:15px; font-weight:700; cursor:pointer; }
+.tabs button.act { background:var(--marca-primario); color:#fff; }
+.tab { display:none; border-radius:0 8px 8px 8px; } .tab.act { display:block; }
+.producto { padding:0 20px 14px; }
+.metr { display:grid; grid-template-columns:1fr 380px; gap:14px; align-items:center; }
+.punto { display:inline-block; width:12px; height:12px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+.aviso { border-left:4px solid var(--rojo); background:#fbeeee; padding:8px 12px; border-radius:6px; margin:8px 0; font-size:14px; }
+td.pend { color:var(--ambar); font-weight:700; } .cmp th { width:130px; } .cmp td { width:45%; } .trl div { font-size:12px; }
+@media (max-width: 980px) { .metr { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<!-- M1 · Cabecera de Identidad y Propósito -->
+<header>
+  <svg viewBox="0 0 120 120" aria-label="Logo BIJAO"><path d="M60 4 C98 28 102 82 60 116 C18 82 22 28 60 4Z" fill="#7FBF8A"/>
+  <path d="M60 12 L60 64" stroke="#5B3A29" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M60 42 Q72 36 80 28" fill="none" stroke="#2F6B3B" stroke-width="2.2" stroke-linecap="round"/><path d="M60 42 Q48 36 40 28" fill="none" stroke="#2F6B3B" stroke-width="2.2" stroke-linecap="round"/><path d="M60 58 Q72 52 80 44" fill="none" stroke="#2F6B3B" stroke-width="2.2" stroke-linecap="round"/><path d="M60 58 Q48 52 40 44" fill="none" stroke="#2F6B3B" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 C66 72 71 80 71 88 C71 95 66 100 60 100 C54 100 49 95 49 88 C49 80 54 72 60 62Z" fill="#E0A526"/></svg>
+  <div id="m1" style="display:contents"></div>
+</header>
+
+<main>
+<div class="col">
+  <!-- M2 · Panel de control -->
+  <section class="card" id="m2">
+    <h2><span class="m">M2</span>Panel de control</h2>
+    <label class="sl">Versión del modelo (registro M0)</label>
+    <select id="selA"></select>
+    <div class="esc" id="escenarios">
+      <button data-e="1" class="act">ESC-01 nominal</button>
+      <button data-e="2">ESC-02 seco (−20 % lluvia)</button>
+      <button data-e="3">ESC-03 meseta P ≈ ETmax</button>
+      <button data-e="3b">ESC-03b ciclo nace (θon ≈ θeq)</button>
+      <button data-e="4">ESC-04 control θon = θ*</button>
+      <button data-e="rec">Decisión recomendada</button>
+      <button data-e="lit">Restaurar valores FAO-56</button>
+    </div>
+    <label class="sl">Lectura actual del sensor θ <span class="v" id="vSensor"></span></label>
+    <input type="range" id="sensor" min="0.12" max="0.32" step="0.002" value="0.27">
+    <div id="sliders"></div>
+    <label class="sl">Horizonte de simulación <span class="v" id="vTf"></span></label>
+    <input type="range" id="tf" min="60" max="1095" step="5" value="365">
+    <div class="nota">Cada deslizador lee nombre, unidad y rango de la ficha de la versión (una sola fuente).</div>
+  </section>
+
+</div>
+
+<div class="col">
+  <!-- Escena del Shark Faro: la decisión -->
+  <section class="card">
+    <h2><span class="m">Decisión</span>Lo que ve la gerente de la cooperativa</h2>
+    <div class="decision">
+      <div class="semaforo" id="semaforo"><div class="num" id="dias">–</div><div class="lab">días hasta el estrés<br>si no llueve más de P</div></div>
+      <div>
+        <div id="reco" style="font-size:15px;margin-bottom:8px"></div>
+        <div class="whats" id="whats"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- M3 · Simulación -->
+  <section class="card" id="m3">
+    <h2><span class="m">M3</span>Simulación: humedad del suelo y bomba<span class="estado verde">corre</span></h2>
+    <canvas id="cTh" height="260"></canvas>
+    <div class="legend"><span><i style="border-color:#1F6F8B"></i>θ(t) versión elegida</span><span><i style="border-color:#B23A48"></i>banda de estrés (θ &lt; θ*)</span><span><i style="border-color:#2F6B3B"></i>bomba encendida</span></div>
+    <div class="nota" id="metodo"></div>
+  </section>
+
+  <div class="grid2">
+    <!-- M4 · Atlas embebido -->
+    <section class="card" id="m4">
+      <h2><span class="m">M4</span>Atlas: equilibrio vs lluvia</h2>
+      <canvas id="cBif" height="230"></canvas>
+      <div class="nota">Lámina <b>Atlas BIJAO · A01</b> (codim 1 no suave): el equilibrio salta de θ* a θfc cuando P cruza ETmax. Punto = operación actual. <a href="../p2_atlas/A1_codim1.png">ver lámina</a></div>
+    </section>
+    <section class="card">
+      <h2><span class="m">M4</span>Atlas: regímenes (P, θon)</h2>
+      <canvas id="cReg" height="230"></canvas>
+      <div class="nota">Láminas <b>A02</b> (ciclo que nace con amplitud finita en θon = θeq) y <b>A04</b> (vértices N1, N2). <a href="../p2_atlas/A2_nosuave_codim1.png">A02</a> · <a href="../p2_atlas/A4_codim2_P_thon.png">A04</a></div>
+    </section>
+  </div>
+
+  <!-- S3* · Verificación ×2 -->
+  <section class="card" id="s3">
+    <h2><span class="m">S3*</span>Verificación ×2 y pruebas contra artefactos<span class="estado" id="vEstado"></span></h2>
+    <table id="tVerif"><thead><tr><th>Prueba</th><th>Resultado</th><th>Detalle</th></tr></thead><tbody></tbody></table>
+    <div class="nota">Misma prueba en consola: <code>node tests/test_verificacion_x2.js</code> · en MATLAB: <code>runtests('tests')</code>.</div>
+  </section>
+
+    <!-- M9 · Ciencia abierta y créditos -->
+    <section class="card" id="m9">
+      <h2><span class="m">M9</span>Ciencia abierta y créditos</h2>
+      <p class="cita"><b>Cómo citar:</b> Cabas Martínez, D. A. (2026). <i>BIJAO: umbral de riego con histéresis y días de aviso para cacao de la Sierra Nevada</i> (v1.0.0) [Software]. Universidad del Magdalena. DOI: pendiente (plan: Zenodo).</p>
+      <p style="font-size:13px;margin:4px 0">Licencia MIT (código) y CC BY 4.0 (textos y figuras). <code>CITATION.cff</code> en la raíz.</p>
+      <p style="font-size:13px;margin:4px 0"><b>Uso de IA:</b> la IA propuso código del Dashboard, nombres y paleta. Yo decidí el nombre, el modelo, los umbrales, la versión v1 y la fuente FAO-56, y verifiqué cada número contra la vía analítica.</p>
+    </section>
+</div>
+</main>
+
+<div class="producto">
+  <div class="tabs" id="tabs"><button data-t="m5">M5 · Versiones</button><button data-t="m6">M6 · Literatura</button><button data-t="m7">M7 · Métricas</button><button data-t="m8">M8 · Roadmap TRL</button></div>
+  <section class="card tab" id="m5"><h2><span class="m">M5</span>Comparar versiones</h2>
+    <div class="grid2"><label>Versión A <select id="cmpA"></select></label><label>Versión B <select id="cmpB"></select></label></div>
+    <canvas id="cCmp" height="230"></canvas><div class="legend"><span><i style="border-color:#8A8178"></i>versión A</span><span><i style="border-color:#1F6F8B;border-top-style:dashed"></i>versión B</span><span><i style="border-color:#B23A48;border-top-style:dashed"></i>θ* de la versión A</span></div><div id="cmpTabla"></div></section>
+  <section class="card tab" id="m6"><h2><span class="m">M6</span>Contraste con la literatura</h2><div id="lit"></div></section>
+  <section class="card tab" id="m7"><h2><span class="m">M7</span>Métricas de desempeño</h2><div id="met"></div></section>
+  <section class="card tab" id="m8"><h2><span class="m">M8</span>Roadmap TRL</h2><div id="trl"></div></section>
+</div>
+
+<footer>
+  <svg viewBox="0 0 120 120"><path d="M60 4 C98 28 102 82 60 116 C18 82 22 28 60 4Z" fill="#2F6B3B"/>
+  <path d="M60 12 L60 64" stroke="#5B3A29" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M60 42 Q72 36 80 28" fill="none" stroke="#7FBF8A" stroke-width="2.2" stroke-linecap="round"/><path d="M60 42 Q48 36 40 28" fill="none" stroke="#7FBF8A" stroke-width="2.2" stroke-linecap="round"/><path d="M60 58 Q72 52 80 44" fill="none" stroke="#7FBF8A" stroke-width="2.2" stroke-linecap="round"/><path d="M60 58 Q48 52 40 44" fill="none" stroke="#7FBF8A" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M60 62 C66 72 71 80 71 88 C71 95 66 100 60 100 C54 100 49 95 49 88 C49 80 54 72 60 62Z" fill="#E0A526"/></svg>
+  <span id="pie"></span>
+</footer>
+
+<script>window.BIJAO_DATA = {"identidad":{"paquete":"BIJAO","dashboard":"Radar BIJAO","usuario":"El agricultor y la gerencia de la cooperativa cacaotera de la Sierra Nevada","decision":"Cuándo regar y con qué umbral encender la bomba","horizonte":"cada semana","decision_en_una_frase":"La gerencia de la cooperativa decide cuándo encender la bomba cada semana. Mueve el umbral θon y la lámina u, y mira los días de aviso. Si se equivoca, el cacao pasa días en estrés hídrico.","proposito":"Para la cooperativa cacaotera que decide cuándo regar, BIJAO fija el umbral de la bomba y avisa el estrés con anticipación. A diferencia de FAO-56, modela la histéresis. Lo sabremos cuando avise cuatro días antes.","autor":"E12 Dilan Cabas","modelo":"BIJAO-Core","tablero_version":"v1.0.0-rc","respaldo":"un paquete M&S 2026-II · PROTOPIA"},"metricas":{"fecha":"2026-12-15","equipo":"AMD Ryzen 9 270 w/ Radeon 780M Graphics · Node v24.19.0 · win32","script":"scripts/calcular_metricas.js","umbrales":{"error":0.01,"tiempo_s":1,"R_verde":0.9,"R_ambar":0.7},"conclusion":"Con la decisión recomendada el cacao pasa menos del 1 % del tiempo en estrés","decision_recomendada":{"thon":0.25,"u":4},"como_se_eligio":"La menor lámina u y el menor θon que evitan el estrés en las tres versiones con sus valores por defecto (v1 con el promedio de diez historias de lluvia). No se eligió para subir R.","versiones":{"v0":{"error":{"valor":5e-8,"def":"error relativo del período numérico frente al analítico","rmse_theta":6e-8,"umbral":0.01},"tiempo":{"t50_s":0.001089,"t95_s":0.001219,"n":20},"robustez":{"R":0.885,"N":209,"R_numerica":1,"R_parametros":0.88,"numericas":{"paso h = 0,05 y h/2":"2/2","tolerancia de conmutación 1e-6 y 1e-9 d":"2/2","tres condiciones iniciales":"3/3","barrido de ida y vuelta en θon":"2/2"},"uno_a_uno":{"Zr":[true,true],"ETmax":[true,true],"ths":[true,false],"P":[true,true]},"R_otras_decisiones":{"θon 0.20 y u 3":0.335,"θon 0.24 y u 3":0.689,"θon 0.25 y u 3":0.751}},"estres_pct":{"por_defecto":18.7,"con_decision_recomendada":0},"dias_aviso":4,"utilidad":{"decision_minima":{"thon":0.22,"u":3},"cambia_decision":true,"comparada_con":"lit-Allen1998","arrepentimiento":{"v1":151.4,"lit-Allen1998":89.3},"unidad":"días de estrés al año si se usa la decisión de esta versión y la realidad es la otra","confianza_1a5":3,"confianza_simulada":true,"nota":"SIMULADA (no es una persona real). Por temas de tiempo la validación con una cooperativa real queda para una próxima revisión."}},"v1":{"error":{"valor":0.0000017,"def":"RMSE de θ frente a la solución con paso h/10, dividido por θ* (los aguaceros no tienen solución analítica)","rmse_theta":3.8e-7,"umbral":0.01},"tiempo":{"t50_s":0.00061,"t95_s":0.000907,"n":20},"robustez":{"R":0.526,"N":209,"R_numerica":1,"R_parametros":0.505,"numericas":{"paso h = 0,05 y h/2":"2/2","tolerancia de conmutación 1e-6 y 1e-9 d":"2/2","tres condiciones iniciales":"3/3","barrido de ida y vuelta en θon":"2/2"},"uno_a_uno":{"Zr":[false,true],"ETmax":[true,false],"ths":[true,false],"P":[true,true]},"R_otras_decisiones":{"θon 0.20 y u 3":0,"θon 0.24 y u 3":0.033,"θon 0.25 y u 3":0.043}},"estres_pct":{"por_defecto":47,"con_decision_recomendada":0.5},"dias_aviso":4,"utilidad":{"decision_minima":{"thon":0.25,"u":4},"cambia_decision":true,"comparada_con":"lit-Allen1998","arrepentimiento":{"v0":0,"lit-Allen1998":0},"unidad":"días de estrés al año si se usa la decisión de esta versión y la realidad es la otra","confianza_1a5":3,"confianza_simulada":true,"nota":"SIMULADA (no es una persona real). Por temas de tiempo la validación con una cooperativa real queda para una próxima revisión."}},"lit-Allen1998":{"error":{"valor":0.00895,"def":"error relativo máximo frente a la tabla publicada del Ejemplo 37 de FAO-56 (diez días)","rmse_theta":0,"balance_diario":0.00054,"umbral":0.01},"tiempo":{"t50_s":0.000483,"t95_s":0.000759,"n":20},"robustez":{"R":0.766,"N":209,"R_numerica":1,"R_parametros":0.755,"numericas":{"paso h = 0,05 y h/2":"2/2","tolerancia de conmutación 1e-6 y 1e-9 d":"2/2","tres condiciones iniciales":"3/3","barrido de ida y vuelta en θon":"2/2"},"uno_a_uno":{"Zr":[true,true],"ETmax":[true,true],"ths":[true,false],"P":[true,true]},"R_otras_decisiones":{"θon 0.20 y u 3":0.383,"θon 0.24 y u 3":0.55,"θon 0.25 y u 3":0.646}},"estres_pct":{"por_defecto":0,"con_decision_recomendada":0},"dias_aviso":5.3,"utilidad":{"decision_minima":{"thon":0.25,"u":3},"cambia_decision":true,"comparada_con":"v1","arrepentimiento":{"v0":0,"v1":97},"unidad":"días de estrés al año si se usa la decisión de esta versión y la realidad es la otra","confianza_1a5":3,"confianza_simulada":true,"nota":"SIMULADA (no es una persona real). Por temas de tiempo la validación con una cooperativa real queda para una próxima revisión."}}},"sensibilidad_dias_aviso":{"base":4,"desde":"θ = 0,28 sin lluvia, v0","ths":[6.93,1.07],"Zr":[3.2,4.8],"ETmax":[5,3.33]},"confianza":{"simulada":true,"valor_1a5":3,"persona":"Gerente técnica de una cooperativa cacaotera de la Sierra Nevada (personaje simulado con IA, el mismo del mapa de empatía)","fecha":"2026-12-15","justificacion":"Entiendo el aviso y el umbral, y con eso puedo organizar las bombas de la semana. No le doy más porque la robustez con aguaceros está en rojo y los datos no son de un lote nuestro. Antes pediría un piloto con lote testigo.","aviso":"SIMULADA (no es una persona real). Por temas de tiempo la validación con una cooperativa real queda para una próxima revisión.","alcance":"Es una sola nota para la decisión recomendada. Se repite en las tres versiones."}},"trl":{"actual":3,"fecha":"2026-12-15","escalera":["Principios básicos","Concepto formulado","Prueba de concepto","Validación en laboratorio","Validación en entorno relevante","Prototipo demostrado"],"evidencia":{"1":[{"que":"Pregunta Faro y propósito","enlace":"README.md"}],"2":[{"que":"Modelo Semilla con ecuaciones","enlace":"p1_modelo/modelos/modelo_v0.m"},{"que":"Supuestos y su efecto","enlace":"p1_modelo/supuestos.md"}],"3":[{"que":"Verificación ×2 (8 pruebas)","enlace":"tests/test_verificacion_x2.js"},{"que":"Lámina A01 del Atlas","enlace":"p2_atlas/A1_codim1.png"}]},"avance_siguiente":[{"que":"Contraste con FAO-56 (reproduce el Ejemplo 37)","enlace":"tests/test_p3.js","listo":true},{"que":"Error, tiempo y robustez por script","enlace":"p3_dashboard/data/metricas.json","listo":true},{"que":"Confianza de una persona real que decide (hoy solo hay una nota simulada)","enlace":"p3_dashboard/data/confianza.json","listo":false},{"que":"Demo de la bina sin ayuda","enlace":"docs/guion_demo_bina.md","listo":false}],"hitos":[{"trl":4,"entregable":"Contraste con FAO-56 y metricas.json con las cuatro métricas completas","criterio":"Error menor al 1 % frente a la tabla publicada, confianza registrada por una persona real de la cooperativa y al menos 4 de 5 «sí» en la demo de la bina","fecha":"2026-12-22","riesgo":"No conseguir a tiempo a la persona de la cooperativa. Plan B: mantener TRL 3 y pasar el hito a la próxima revisión","recurso":"Una hora con mi bina y una llamada con una cooperativa"},{"trl":5,"entregable":"Serie real de sensor capacitivo y pluviómetro en un lote de cacao, con θ*, Zr y ETmax calibrados (v3)","criterio":"RMSE de θ menor a 0,02 m³/m³ durante 30 días que el modelo no usó para calibrar","fecha":"2027-03-31","riesgo":"Falla del sensor o falta de señal en la finca. Plan B: registro local y descarga manual cada semana","recurso":"60 HMP, un sensor capacitivo, un pluviómetro y un lote prestado"}]},"literatura":{"id":"lit-Allen1998","cita_apa":"Allen, R. G., Pereira, L. S., Raes, D., & Smith, M. (1998). Crop evapotranspiration: Guidelines for computing crop water requirements (FAO Irrigation and Drainage Paper No. 56). Food and Agriculture Organization of the United Nations. https://www.fao.org/4/x0490e/x0490e00.htm","identificador":"ISBN 92-5-104219-5 (la edición de la FAO no muestra DOI)","donde":"Capítulo 8: Tabla 22 (cacao con Zr de 0,7 a 1,0 m y p = 0,30), ecuaciones 82 a 88 y Ejemplo 37","enlace":"https://www.fao.org/4/x0490e/x0490e0e.htm","segunda_cita":"Laio, F., Porporato, A., Ridolfi, L., & Rodriguez-Iturbe, I. (2001). Plants in water-controlled ecosystems: active role in hydrologic processes and response to water stress: II. Probabilistic soil moisture dynamics. Advances in Water Resources, 24(7), 707–723. https://doi.org/10.1016/S0309-1708(01)00005-7","segunda_nota":"De aquí viene la forma por tramos de v0. DOI verificado en Crossref. [verificar] El texto completo es cerrado y falta confirmar la página de las ecuaciones.","equivalencias":[{"articulo":"Dr, agotamiento","ua":"mm","mio":"θ, humedad","um":"m³/m³","supuesto":"Dr = Zr(θfc − θ), con Zr en mm"},{"articulo":"θFC y θWP","ua":"m³/m³","mio":"θfc y θw","um":"m³/m³","supuesto":"Son las mismas"},{"articulo":"TAW, agua total disponible","ua":"mm","mio":"Zr(θfc − θw)","um":"mm","supuesto":"Suelo homogéneo"},{"articulo":"RAW = p·TAW","ua":"mm","mio":"θ* = θfc − p(θfc − θw)","um":"m³/m³","supuesto":"[SUPUESTO] p = 0,30 fijo, sin el ajuste por ETc de la nota 2 de la Tabla 22"},{"articulo":"Ks·Kc·ET0","ua":"mm/d","mio":"ET(θ)","um":"mm/d","supuesto":"[SUPUESTO] ETmax = Kc·ET0 = 4,5 constante"},{"articulo":"DP, percolación","ua":"mm/d","mio":"D(θ) = k(θ − θfc)","um":"mm/d","supuesto":"[SUPUESTO] k = 500 imita el drenaje en el mismo día"},{"articulo":"I, riego neto","ua":"mm/d","mio":"u·q","um":"mm/d","supuesto":"FAO-56 no define relé. Se usa θon = θ* y θoff = θfc"}],"regimen":"Con lluvia media y θon ≥ θ* los dos modelos dicen lo mismo y FAO-56 basta. Cuando la bomba enciende tarde o la lluvia llega en aguaceros, BIJAO muestra el ciclo del relé y los días de estrés que la regla de FAO-56 no trae."}};</script>
+<script>
+/* bijao_core.js */
+/* BIJAO-Core · núcleo del modelo, registro de versiones (M0) y verificación ×2 (S3*)
+   Paquete BIJAO · un paquete M&S 2026-II · PROTOPIA · E12 Dilan Cabas
+   Licencia MIT (código). Corre en el navegador (Dashboard) y en Node (tests).
+
+   Ecuación (v0, Modelo Semilla):
+     Zr·dθ/dt = P + u·q − ET(θ) − D(θ)
+     ET(θ) = ETmax·min(1, max(0, (θ − θw)/(θ* − θw)))
+     D(θ)  = k·max(0, θ − θfc)
+     q ∈ {0,1}: relé con histéresis (enciende en θon bajando, apaga en θoff subiendo)
+*/
+(function (root) {
+  'use strict';
+
+  // ------------------------------------------------------------------ M0 · registro
+  const REGISTRY = {};
+  function register(mv) { REGISTRY[mv.id] = mv; return mv; }
+
+  // Tramos compartidos (una sola fuente de la física)
+  function ET(th, p) { return p.ETmax * Math.min(1, Math.max(0, (th - p.thw) / (p.ths - p.thw))); }
+  function D(th, p) { return p.k * Math.max(0, th - p.thfc); }
+  function rhsCubeta(t, th, q, p, Pt) { return (Pt + p.u * q - ET(th, p) - D(th, p)) / p.Zr; }
+
+  // Parámetros: nombre -> [valor, unidad, min, max, etiqueta]
+  const P_V0 = {
+    P: [2.0, 'mm/d', 0, 8, 'Lluvia efectiva media P'],
+    u: [3.0, 'mm/d', 0, 8, 'Lámina de riego u (bomba ON)'],
+    thon: [0.20, 'm³/m³', 0.12, 0.30, 'Umbral de encendido θon'],
+    thoff: [0.28, 'm³/m³', 0.13, 0.30, 'Umbral de apagado θoff'],
+    Zr: [300, 'mm', 150, 1000, 'Profundidad de raíces Zr'],
+    ETmax: [4.5, 'mm/d', 2, 7, 'ET máxima del cacao'],
+    ths: [0.22, 'm³/m³', 0.14, 0.28, 'Inicio de estrés θ*'],
+    thw: [0.12, 'm³/m³', 0.05, 0.18, 'Punto de marchitez θw'],
+    thfc: [0.30, 'm³/m³', 0.22, 0.40, 'Capacidad de campo θfc'],
+    k: [60, 'mm/d', 5, 500, 'Coeficiente de drenaje k']
+  };
+
+  register({
+    id: 'v0', semver: '0.1.0', nombre: 'BIJAO-Core v0 · Modelo Semilla',
+    ecuaciones: 'Zr·dθ/dt = P + u·q − ET(θ) − D(θ) · lluvia media constante · relé (θon, θoff)',
+    supuestos: ['Lluvia efectiva constante (promedio)', 'Suelo franco homogéneo en la zona de raíces',
+      'ET lineal bajo θ* y constante encima (Laio et al., 2001)', 'Drenaje lineal sobre θfc', 'Bomba ideal sin retardo'],
+    cambios: 'Versión base del Atlas V0 (W1).', fuente: 'propio (Atlas V0, 9 dic 2026)',
+    params: P_V0, lluvia: 'media',
+    rhs: rhsCubeta
+  });
+
+  register({
+    id: 'v1', semver: '1.0.0', nombre: 'BIJAO-Core v1 · Lluvia en aguaceros',
+    ecuaciones: 'v0 + lluvia como pulsos de Poisson marcados: frecuencia λ [1/d], lámina media α = P/λ [mm] (exponencial)',
+    supuestos: ['Los mismos de v0', 'Aguaceros independientes (Poisson) con lámina exponencial', 'Semilla fija para reproducir'],
+    cambios: 'Agrega lluvia en aguaceros con la misma media P. Responde la pregunta de la Ficha T1: ¿se engancha el ciclo de 53 d al ritmo de las lluvias?',
+    fuente: 'propio, con la lluvia de Laio et al. (2001)',
+    params: Object.assign({}, P_V0, { lam: [0.3, '1/d', 0.05, 1.0, 'Frecuencia de aguaceros λ'], seed: [7, '', 1, 99, 'Semilla'] }),
+    lluvia: 'poisson',
+    rhs: rhsCubeta
+  });
+
+  register({
+    id: 'lit-Allen1998', semver: 'externo', nombre: 'Balance FAO-56 (Allen et al., 1998)',
+    ecuaciones: 'Ks = (TAW − Dr)/((1 − p)·TAW) bajo RAW · θ* = θfc − p(θfc − θw) · exceso sobre θfc drena en el día · riego al llegar a RAW hasta θfc',
+    supuestos: ['Cacao: Zr = 0,7 a 1,0 m y p = 0,30 (Tabla 22 de FAO-56)', 'Drenaje casi inmediato sobre capacidad de campo (k grande)',
+      'Regla de riego clásica: θon = θ*, θoff = θfc'],
+    externa: true,
+    cambios: 'Versión externa para contraste (M6). Reproduce el Ejemplo 37 de FAO-56.',
+    fuente: 'Allen, R. G., Pereira, L. S., Raes, D., & Smith, M. (1998). Crop evapotranspiration: Guidelines for computing crop water requirements (FAO Irrigation and Drainage Paper 56). FAO, Roma.',
+    params: Object.assign({}, P_V0, {
+      Zr: [700, 'mm', 150, 1000, 'Profundidad de raíces Zr (FAO-56)'],
+      pdep: [0.30, '', 0.1, 0.7, 'Fracción de agotamiento p (FAO-56)'],
+      k: [500, 'mm/d', 5, 500, 'Drenaje (casi inmediato)']
+    }),
+    derivar: function (p) { p.ths = p.thfc - p.pdep * (p.thfc - p.thw); if (p.reglaFAO !== false) { p.thon = p.ths; p.thoff = p.thfc; } return p; },
+    lluvia: 'media',
+    rhs: rhsCubeta
+  });
+
+  function defaults(id) {
+    const mv = REGISTRY[id], p = {};
+    for (const k in mv.params) p[k] = mv.params[k][0];
+    return mv.derivar ? mv.derivar(p) : p;
+  }
+
+  // ------------------------------------------------------------------ Lluvia
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function aguaceros(p, tf) {
+    const rnd = mulberry32(Math.round(p.seed || 7)), ev = []; let t = 0;
+    const alfa = p.P / p.lam;
+    while (true) { t += -Math.log(1 - rnd()) / p.lam; if (t > tf) break; ev.push([t, -alfa * Math.log(1 - rnd())]); }
+    return ev;
+  }
+
+  // ------------------------------------------------------------------ Simulador híbrido
+  // RK4 con paso h; cada conmutación del relé se localiza por bisección dentro del paso.
+  function simular(id, p, opt) {
+    opt = Object.assign({ th0: 0.26, q0: 0, tf: 365, h: 0.05, tolEv: 1e-12 }, opt || {}); // tolEv: tolerancia [d] para ubicar la conmutación
+    const mv = REGISTRY[id], f = mv.rhs, h = opt.h;
+    const ev = mv.lluvia === 'poisson' ? aguaceros(p, opt.tf) : [];
+    const Pm = mv.lluvia === 'poisson' ? 0 : p.P;
+    let t = 0, th = opt.th0, q = opt.q0, ie = 0;
+    if (q === 0 && th <= p.thon) q = 1;
+    if (q === 1 && th >= p.thoff) q = 0;
+    const T = [t], TH = [th], Q = [q], sw = [];
+    function paso(th, q, s) {
+      const k1 = f(t, th, q, p, Pm), k2 = f(t, th + s / 2 * k1, q, p, Pm), k3 = f(t, th + s / 2 * k2, q, p, Pm), k4 = f(t, th + s * k3, q, p, Pm);
+      return th + s / 6 * (k1 + 2 * k2 + 2 * k3 + k4);
+    }
+    function g(x, q) { return q === 0 ? x - p.thon : x - p.thoff; } // función de evento
+    let n = 0;
+    while (t < opt.tf - 1e-12 && n < 2e6) {
+      n++;
+      let s = Math.min(h, opt.tf - t);
+      if (ie < ev.length && ev[ie][0] < t + s) s = Math.max(ev[ie][0] - t, 0);
+      let x = paso(th, q, s);
+      const cruza = q === 0 ? (g(th, 0) > 0 && g(x, 0) <= 0) : (g(th, 1) < 0 && g(x, 1) >= 0);
+      if (cruza) {
+        let a = 0, b = s;
+        for (let i = 0; i < 60 && b - a > opt.tolEv; i++) { const m = (a + b) / 2; const xm = paso(th, q, m); const c = q === 0 ? g(xm, 0) <= 0 : g(xm, 1) >= 0; if (c) b = m; else a = m; }
+        x = paso(th, q, b); t += b; th = x; T.push(t); TH.push(th); Q.push(q);
+        q = 1 - q; sw.push(t); T.push(t); TH.push(th); Q.push(q);
+        continue;
+      }
+      t += s; th = x;
+      if (ie < ev.length && Math.abs(ev[ie][0] - t) < 1e-9) {
+        T.push(t); TH.push(th); Q.push(q);
+        th = Math.min(0.45, th + ev[ie][1] / p.Zr); ie++;
+        if (q === 1 && th >= p.thoff) { q = 0; sw.push(t); }
+      }
+      T.push(t); TH.push(th); Q.push(q);
+    }
+    return { T, TH, Q, sw, eventos: ev };
+  }
+
+  // ------------------------------------------------------------------ Vía analítica (v0)
+  function thEq(P, p) {
+    if (P < p.ETmax) return p.thw + (p.ths - p.thw) * Math.max(P, 0) / p.ETmax;
+    if (P > p.ETmax) return p.thfc + (P - p.ETmax) / p.k;
+    return NaN; // meseta degenerada
+  }
+  function periodoAnalitico(p) {
+    const tau = p.Zr * (p.ths - p.thw) / p.ETmax;
+    const te1 = thEq(p.P, p), te2 = p.thw + (p.ths - p.thw) * (p.P + p.u) / p.ETmax;
+    const r = { T: NaN, Toff: NaN, Ton: NaN, Tstress: NaN };
+    if (!(p.P < p.ETmax) || p.thon <= te1 || p.P + p.u <= p.ETmax || p.thoff > p.thfc) return r;
+    if (p.thon < p.ths) {
+      r.Toff = p.Zr * (p.thoff - p.ths) / (p.ETmax - p.P) + tau * Math.log((p.ths - te1) / (p.thon - te1));
+      r.Ton = tau * Math.log((te2 - p.thon) / (te2 - p.ths)) + p.Zr * (p.thoff - p.ths) / (p.P + p.u - p.ETmax);
+      r.Tstress = tau * Math.log((p.ths - te1) / (p.thon - te1)) + tau * Math.log((te2 - p.thon) / (te2 - p.ths));
+    } else {
+      r.Toff = p.Zr * (p.thoff - p.thon) / (p.ETmax - p.P);
+      r.Ton = p.Zr * (p.thoff - p.thon) / (p.P + p.u - p.ETmax);
+      r.Tstress = 0;
+    }
+    r.T = r.Toff + r.Ton; return r;
+  }
+  // Días de anticipación: tiempo para bajar desde θa hasta θ* sin riego (meseta, ET constante)
+  function diasAnticipacion(tha, p) {
+    if (p.P >= p.ETmax) return Infinity;
+    if (tha <= p.ths) return 0;
+    let t = 0, th = tha;
+    if (th > p.thfc) { // tramo de drenaje: exponencial hacia el equilibrio virtual
+      const a = (p.ETmax - p.P) / p.k; // θfc − θ_virtual
+      t += p.Zr / p.k * Math.log((th - p.thfc + a) / a); th = p.thfc;
+    }
+    return t + p.Zr * (th - p.ths) / (p.ETmax - p.P);
+  }
+
+  // Período numérico: promedio de los últimos ciclos completos
+  function periodoNumerico(id, p, opt) {
+    const r = simular(id, p, Object.assign({ tf: 2000 }, opt || {}));
+    const on = []; // instantes de encendido
+    for (let i = 1; i < r.T.length; i++) if (r.Q[i] === 1 && r.Q[i - 1] === 0) on.push(r.T[i]);
+    if (on.length < 4) return NaN;
+    const k = on.length; return (on[k - 1] - on[k - 4]) / 3;
+  }
+
+  // Fracción de tiempo en estrés (θ < θ*) en la segunda mitad de la corrida
+  function fraccionEstres(r, p) {
+    let tot = 0, es = 0; const t0 = r.T[r.T.length - 1] / 2;
+    for (let i = 1; i < r.T.length; i++) { if (r.T[i] < t0) continue; const dt = r.T[i] - r.T[i - 1]; tot += dt; if ((r.TH[i] + r.TH[i - 1]) / 2 < p.ths) es += dt; }
+    return tot > 0 ? es / tot : 0;
+  }
+  function conteoConmutaciones(r) { return r.sw.length; }
+
+  // ------------------------------------------------------------------ S3* · verificación ×2 y artefactos
+  function verificar() {
+    const p = defaults('v0'), out = [];
+    const add = (nombre, ok, detalle) => out.push({ nombre, ok, detalle });
+    // (1) período analítico frente a numérico
+    const Ta = periodoAnalitico(p).T, Tn = periodoNumerico('v0', p);
+    const e1 = Math.abs(Tn - Ta) / Ta;
+    add('Período del ciclo ×2 (analítico vs numérico)', e1 < 1e-3, `analítico ${fmt(Ta, 3)} d · numérico ${fmt(Tn, 3)} d · error ${fmt(100 * e1, 3)} %`);
+    // (2) equilibrio seco: con θon bajo el equilibrio la bomba no enciende
+    const p2 = Object.assign({}, p, { thon: 0.13 });
+    const r2 = simular('v0', p2, { tf: 400, th0: 0.25 }), the = thEq(p.P, p);
+    const e2 = Math.abs(r2.TH[r2.TH.length - 1] - the);
+    add('Equilibrio seco ×2 (θeq analítico vs numérico)', e2 < 1e-4, `θeq = ${fmt(the, 4)} · numérico ${fmt(r2.TH[r2.TH.length - 1], 4)}`);
+    // (3) paso h y h/2
+    const Th = periodoNumerico('v0', p, { h: 0.1 }), Th2 = periodoNumerico('v0', p, { h: 0.05 });
+    add('Paso h y h/2 dan el mismo período', Math.abs(Th - Th2) / Th2 < 1e-3, `h = 0,1 → ${fmt(Th, 3)} d · h = 0,05 → ${fmt(Th2, 3)} d`);
+    // (4) tres condiciones iniciales
+    const Ts = [0.15, 0.25, 0.29].map(c => periodoNumerico('v0', p, { th0: c }));
+    add('Tres condiciones iniciales, mismo ciclo', Math.max(...Ts) - Math.min(...Ts) < 0.05, Ts.map(x => fmt(x, 2)).join(' · ') + ' d');
+    // (5) barrido de ida y vuelta en θon (no hay biestabilidad en este corte)
+    const grid = []; for (let x = 0.17; x <= 0.215; x += 0.005) grid.push(x);
+    let maxd = 0;
+    const ida = grid.map(x => periodoNumerico('v0', Object.assign({}, p, { thon: x }), { th0: 0.29 }));
+    const vuelta = grid.slice().reverse().map(x => periodoNumerico('v0', Object.assign({}, p, { thon: x }), { th0: 0.16, q0: 1 })).reverse();
+    ida.forEach((v, i) => { maxd = Math.max(maxd, Math.abs(v - vuelta[i])); });
+    add('Barrido de ida y vuelta en θon', maxd < 0.05, `diferencia máxima ${fmt(maxd, 3)} d en ${grid.length} puntos`);
+    // (6) valor crítico P = ETmax: la meseta separa las dos ramas
+    const izq = thEq(p.ETmax - 1e-6, p), der = thEq(p.ETmax + 1e-6, p);
+    add('Salto en P = ETmax (θ* → θfc)', Math.abs(izq - p.ths) < 1e-5 && Math.abs(der - p.thfc) < 1e-5, `θeq(ETmax⁻) = ${fmt(izq, 3)} · θeq(ETmax⁺) = ${fmt(der, 3)}`);
+    // (7) días de anticipación analítico frente a numérico
+    const L = diasAnticipacion(0.28, Object.assign({}, p, { P: 0 }));
+    const r7 = simular('v0', Object.assign({}, p, { P: 0, u: 0 }), { th0: 0.28, tf: 10, h: 0.01 });
+    let tn = NaN; for (let i = 1; i < r7.T.length; i++) if (r7.TH[i] <= p.ths) { tn = r7.T[i]; break; }
+    add('Días de anticipación ×2 (P = 0, θa = 0,28)', Math.abs(tn - L) < 0.02, `analítico ${fmt(L, 2)} d · numérico ${fmt(tn, 2)} d`);
+    // (8) registro: cada versión corre con sus valores por defecto
+    let okReg = true; const det = [];
+    for (const id in REGISTRY) { const r = simular(id, defaults(id), { tf: 200 }); const bad = r.TH.some(v => !isFinite(v)); okReg = okReg && !bad && r.T.length > 10; det.push(id + (bad ? ' ✗' : ' ✓')); }
+    add('Cada versión del registro corre sin error', okReg, det.join(' · '));
+    return out;
+  }
+
+  // ------------------------------------------------------------------ M7 · métricas
+  function metricas(id, p) {
+    const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const tiempos = [];
+    for (let i = 0; i < 20; i++) { const t0 = now(); simular(id, p, { tf: 365 }); tiempos.push(now() - t0); }
+    tiempos.sort((a, b) => a - b);
+    // error: sólo tiene vía analítica la lluvia media
+    let error = NaN; const pa = periodoAnalitico(p).T;
+    if (REGISTRY[id].lluvia === 'media' && isFinite(pa)) error = Math.abs(periodoNumerico(id, p) - pa) / pa;
+    // robustez: ±20 % en Zr, ETmax y θ* (27 combinaciones). ¿El umbral θon elegido sigue evitando el estrés?
+    let ok = 0, tot = 0;
+    for (const fz of [0.8, 1, 1.2]) for (const fe of [0.8, 1, 1.2]) for (const fs of [0.9, 1, 1.1]) {
+      const q = Object.assign({}, p, { Zr: p.Zr * fz, ETmax: p.ETmax * fe, ths: p.thw + (p.ths - p.thw) * fs });
+      const r = simular(id, q, { tf: 365 }); tot++; if (fraccionEstres(r, q) < 0.01) ok++;
+    }
+    return { tiempoMs: tiempos[10], error, robustez: ok / tot };
+  }
+
+  // ------------------------------------------------------------------ M5 · comparador A/B
+  function interpolar(r, t) { // θ(t) lineal entre muestras
+    let a = 0, b = r.T.length - 1;
+    while (b - a > 1) { const m = (a + b) >> 1; if (r.T[m] <= t) a = m; else b = m; }
+    const dt = r.T[b] - r.T[a]; return dt > 0 ? r.TH[a] + (r.TH[b] - r.TH[a]) * (t - r.T[a]) / dt : r.TH[b];
+  }
+  // Mismos parámetros comunes y misma condición inicial. Lo exclusivo de una versión se devuelve aparte.
+  function comparar(A, B, p, opt) {
+    opt = Object.assign({ tf: 365, th0: 0.26 }, opt || {});
+    const a = REGISTRY[A], b = REGISTRY[B], base = p || defaults(A);
+    const de = id => { const q = defaults(id); for (const k in q) if (k in base) q[k] = base[k]; return q; };
+    const ra = simular(A, de(A), opt), rb = simular(B, de(B), opt);
+    let max = 0, s2 = 0; const N = 2000;
+    for (let i = 0; i <= N; i++) { const t = opt.tf * i / N, d = interpolar(ra, t) - interpolar(rb, t); max = Math.max(max, Math.abs(d)); s2 += d * d; }
+    const solo = (x, y) => Object.keys(x.params).filter(k => !(k in y.params));
+    return { maxAbs: max, rmse: Math.sqrt(s2 / (N + 1)), soloA: solo(a, b), soloB: solo(b, a), ra, rb };
+  }
+  function opciones() { return Object.keys(REGISTRY); }
+
+  // ------------------------------------------------------------------ M6 · reproducción del Ejemplo 37 de FAO-56
+  const FAO_EJ37 = { // tomate en suelo limoso, diez días sin lluvia ni riego (Allen et al., 1998, cap. 8)
+    thfc: 0.32, thw: 0.12, Zr: 800, pdep: 0.40, ETc: 6.0, Dr0: 55.0,
+    Ks: [1.00, 1.00, 0.97, 0.91, 0.85, 0.80, 0.75, 0.70, 0.66, 0.62],
+    DrFin: [61.0, 67.0, 72.8, 78.3, 83.4, 88.2, 92.6, 96.9, 100.8, 104.5]
+  };
+  function reproducirEj37() {
+    const e = FAO_EJ37, TAW = (e.thfc - e.thw) * e.Zr, RAW = e.pdep * TAW;
+    // (a) balance diario de las ecuaciones 84 y 85, igual que la tabla
+    const diario = [], Ks = []; let Dr = e.Dr0;
+    for (let i = 0; i < 10; i++) { const k = Dr > RAW ? (TAW - Dr) / ((1 - e.pdep) * TAW) : 1; Ks.push(k); Dr += k * e.ETc; diario.push(Dr); }
+    // (b) la misma física en tiempo continuo, con el motor de la versión lit-Allen1998
+    const q = defaults('lit-Allen1998');
+    Object.assign(q, { thfc: e.thfc, thw: e.thw, Zr: e.Zr, pdep: e.pdep, ETmax: e.ETc, P: 0, u: 0 }); REGISTRY['lit-Allen1998'].derivar(q); q.thon = -1; q.thoff = 1;
+    const r = simular('lit-Allen1998', q, { th0: e.thfc - e.Dr0 / e.Zr, tf: 10, h: 0.01 });
+    const continuo = e.DrFin.map((_, i) => (e.thfc - interpolar(r, i + 1)) * e.Zr);
+    const erel = v => Math.max(...v.map((x, i) => Math.abs(x - e.DrFin[i]) / e.DrFin[i]));
+    return { TAW, RAW, publicado: e.DrFin, KsPub: e.Ks, Ks, diario, continuo, errDiario: erel(diario), errContinuo: erel(continuo) };
+  }
+
+  function fmt(x, d) { if (!isFinite(x)) return '—'; return x.toFixed(d).replace('.', ','); }
+
+  const API = { REGISTRY, register, defaults, simular, thEq, periodoAnalitico, periodoNumerico, diasAnticipacion,
+    fraccionEstres, conteoConmutaciones, verificar, metricas, comparar, opciones, interpolar, reproducirEj37, FAO_EJ37, ET, D, fmt };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.BIJAO = API;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+/* modules/m1_identidad.js */
+// M1 · Cabecera de Identidad y Propósito (P3.1). Todo sale de identidad.json, trl.json y las pruebas.
+(function (root) {
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const min = s => esc(s.charAt(0).toLowerCase() + s.slice(1));
+  function cabecera(id, trl, modeloSemver) {
+    const [a, ...b] = id.dashboard.split(' ');
+    return `<div class="txt"><div class="nom">${esc(a)} <span>${esc(b.join(' '))}</span></div>
+      <div class="dec">Para <b>${min(id.usuario)}</b><br>Decide <b>${min(id.decision)}</b>, ${esc(id.horizonte)}</div>
+      <div class="sub">${esc(id.proposito)}</div></div>
+      <div class="badges"><span class="badge" id="bVer">${esc(id.modelo)} ${esc(modeloSemver)}</span><span class="badge">Tablero ${esc(id.tablero_version)}</span>
+      <a class="badge trl" href="#m8">TRL ${trl.actual} · meta ${trl.hitos[0].trl}</a><span class="badge" id="bVerif">Verificando ×2…</span></div>`;
+  }
+  const api = { cabecera };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.M1 = api;
+})(this);
+
+</script>
+<script>
+/* modules/m5_versiones.js */
+// M5 · Selector y comparador de versiones (P3.2). La lista sale solo del registro M0.
+(function (root) {
+  const E = typeof require !== 'undefined' ? require('../bijao_core.js') : root.BIJAO;
+  const opciones = () => E.opciones();
+  const selector = sel => opciones().map(id => `<option value="${id}"${id === sel ? ' selected' : ''}>${E.REGISTRY[id].nombre}</option>`).join('');
+  const comparar = (a, b, p, opt) => E.comparar(a, b, p, opt);
+  function tabla(a, b, c) {
+    const A = E.REGISTRY[a], B = E.REGISTRY[b];
+    const fila = (t, x, y) => `<tr><th>${t}</th><td>${x}</td><td>${y}</td></tr>`;
+    const solo = (l, v) => l.length ? l.map(k => `${v.params[k][4]} = ${String(v.params[k][0]).replace('.', ',')} ${v.params[k][1]}`).join('<br>') : 'ninguno';
+    const tit = v => `<b>${v.nombre}</b> <code>${v.id} · ${v.semver}</code>`;
+    return `<table class="cmp">${fila('Versión', tit(A), tit(B))}${fila('Ecuaciones', A.ecuaciones, B.ecuaciones)}${fila('Por qué existe', A.cambios, B.cambios)}${fila('Solo en esta versión', solo(c.soloA, A), solo(c.soloB, B))}${fila('Fuente', A.fuente, B.fuente)}</table>
+      <p class="nota">Mismos parámetros comunes (los de la versión A) y misma condición inicial (θ = 0,26). Diferencia máxima de θ: <b>${E.fmt(c.maxAbs, 4)}</b>. RMSE entre versiones: <b>${E.fmt(c.rmse, 4)}</b> m³/m³.</p>`;
+  }
+  const api = { opciones, selector, comparar, tabla };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.M5 = api;
+})(this);
+
+</script>
+<script>
+/* modules/m6_literatura.js */
+// M6 · Contraste con la literatura (P3.3). Cita y equivalencias desde literatura.json, números desde el núcleo.
+(function (root) {
+  const E = typeof require !== 'undefined' ? require('../bijao_core.js') : root.BIJAO;
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  function panel(L, M) {
+    const r = E.reproducirEj37(), f = E.fmt, v0 = E.defaults('v0'), fa = E.defaults(L.id), ok = r.errDiario < 0.01 && r.errContinuo < 0.01;
+    const seca = p => f(E.diasAnticipacion(0.28, Object.assign({}, p, { P: 0 })), 1);
+    const dec = id => { const x = M.versiones[id].utilidad.decision_minima; return `θon = ${f(x.thon, 2)} y u = ${f(x.u, 1)} mm/d`; };
+    return `<p class="cita">${esc(L.cita_apa)}</p>
+    <p class="nota">${esc(L.identificador)}. ${esc(L.donde)}. <a href="${L.enlace}">Abrir el capítulo</a></p>
+    <div class="grid2"><div><h3>Test de reproducción: Ejemplo 37 de FAO-56 (${ok ? 'pasa' : 'falla'})</h3>
+    <table><tr><th>Día</th><th>Dr publicado [mm]</th><th>Balance diario [mm]</th><th>Motor continuo [mm]</th></tr>${r.publicado.map((x, i) => `<tr><td>${i + 1}</td><td>${f(x, 1)}</td><td>${f(r.diario[i], 1)}</td><td>${f(r.continuo[i], 1)}</td></tr>`).join('')}</table>
+    <p class="nota">Error máximo: <b>${f(100 * r.errDiario, 2)} %</b> con el balance diario y <b>${f(100 * r.errContinuo, 2)} %</b> con el motor continuo (tolerancia 1 %). FAO-56 actualiza el estrés una vez al día y el motor lo hace en cada paso.</p></div>
+    <div><h3>Lo que cambia para decidir</h3><table><tr><th></th><th>BIJAO v0</th><th>FAO-56</th></tr>
+    <tr><td>Umbral de estrés θ*</td><td>${f(v0.ths, 3)}</td><td>${f(fa.ths, 3)}</td></tr>
+    <tr><td>Raíces Zr</td><td>${f(v0.Zr, 0)} mm</td><td>${f(fa.Zr, 0)} mm</td></tr>
+    <tr><td>Aviso desde θ = 0,28 sin lluvia</td><td>${seca(v0)} d</td><td>${seca(fa)} d</td></tr>
+    <tr><td>Decisión mínima sin estrés</td><td>${dec('v0')}</td><td>${dec(L.id)}</td></tr></table>
+    <p>${esc(L.regimen)}</p></div></div>
+    <h3>Tabla de equivalencias</h3><table><tr><th>En FAO-56</th><th>Unidad</th><th>En BIJAO</th><th>Unidad</th><th>Supuesto</th></tr>${L.equivalencias.map(e => `<tr><td>${esc(e.articulo)}</td><td>${e.ua}</td><td>${esc(e.mio)}</td><td>${e.um}</td><td>${esc(e.supuesto)}</td></tr>`).join('')}</table>
+    <p class="cita nota">${esc(L.segunda_cita)}</p><p class="nota">${esc(L.segunda_nota)}</p>`;
+  }
+  const api = { panel };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.M6 = api;
+})(this);
+
+</script>
+<script>
+/* modules/m7_metricas.js */
+// M7 · Métricas de desempeño (P3.4). Solo muestra lo que está en metricas.json. null = «por calcular» en ámbar.
+(function (root) {
+  const fmt = (x, d) => x === null || x === undefined ? null : x.toFixed(d).replace('.', ',');
+  const color = { verde: '#2F6B3B', ambar: '#E0A526', rojo: '#B23A48' }, nombre = { verde: 'verde', ambar: 'ámbar', rojo: 'rojo' };
+  // Una confianza simulada nunca llega a verde.
+  function semaforo(tipo, v, U, simulada) {
+    if (v === null || v === undefined) return 'ambar';
+    if (tipo === 'error') return v < U.error ? 'verde' : 'rojo';
+    if (tipo === 'tiempo') return v < U.tiempo_s ? 'verde' : 'rojo';
+    if (tipo === 'robustez') return v >= U.R_verde ? 'verde' : v >= U.R_ambar ? 'ambar' : 'rojo';
+    return v >= 4 && !simulada ? 'verde' : v >= 3 ? 'ambar' : 'rojo';
+  }
+  // Ejes de 0 (malo) a 1 (bueno). Error y tiempo se invierten con su umbral. Utilidad = confianza / 5.
+  function ejes(v, U) {
+    const inv = (x, u) => x === null ? null : 1 - Math.min(1, x / u), c = v.utilidad.confianza_1a5;
+    return { error: inv(v.error.valor, U.error), tiempo: inv(v.tiempo.t50_s, U.tiempo_s), robustez: v.robustez.R, utilidad: c === null ? null : c / 5 };
+  }
+  const estilo = { v0: ['#8A8178', ''], v1: ['#1F6F8B', ''] }, est = id => estilo[id] || ['#A34E00', '6 4'];
+  function radar(M) {
+    const cx = 190, cy = 150, R = 105, dir = { error: [0, -1], tiempo: [1, 0], robustez: [0, 1], utilidad: [-1, 0] }, K = Object.keys(dir);
+    const xy = (k, r) => [cx + dir[k][0] * R * r, cy + dir[k][1] * R * r], poli = f => K.map(k => xy(k, f(k)).map(v => v.toFixed(1)).join(',')).join(' ');
+    const falta = Object.values(M.versiones).some(v => v.utilidad.confianza_1a5 === null), sim = Object.values(M.versiones).some(v => v.utilidad.confianza_simulada);
+    let s = '<svg viewBox="0 0 380 330" role="img" aria-label="Radar de desempeño">';
+    for (const r of [0.25, 0.5, 0.75, 1]) s += `<polygon points="${poli(() => r)}" fill="none" stroke="#D8CBB4"/>`;
+    for (const k of K) { const [x, y] = xy(k, 1); s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#D8CBB4"/>`; }
+    for (const id in M.versiones) { const e = ejes(M.versiones[id], M.umbrales), [c, d] = est(id); s += `<polygon points="${poli(k => e[k] === null ? 0 : e[k])}" fill="${c}" fill-opacity=".08" stroke="${c}" stroke-width="2.4" stroke-dasharray="${d}"/>`; }
+    s += `<g font-family="Arial" font-size="13" fill="#24170F"><text x="190" y="36" text-anchor="middle">Error</text><text x="302" y="154">Tiempo</text><text x="190" y="274" text-anchor="middle">Robustez</text><text x="78" y="146" text-anchor="end">Utilidad</text>${falta || sim ? `<text x="78" y="162" text-anchor="end" font-size="11" fill="#A34E00">${falta ? 'por calcular' : 'simulada'}</text>` : ''}</g><g font-family="Arial" font-size="12" fill="#24170F">`;
+    Object.keys(M.versiones).forEach((id, i) => { const [c, d] = est(id), x = 60 + i * 80; s += `<line x1="${x}" y1="306" x2="${x + 24}" y2="306" stroke="${c}" stroke-width="3" stroke-dasharray="${d}"/><text x="${x + 30}" y="310">${id}</text>`; });
+    return s + '</g></svg>';
+  }
+  function panel(M) {
+    const V = M.versiones, ids = Object.keys(V), U = M.umbrales, D = M.decision_recomendada, S = M.sensibilidad_dias_aviso;
+    const celda = (tipo, v, txt, nota, sim) => { const s = semaforo(tipo, v, U, sim); return `<td><span class="punto" style="background:${color[s]}"></span><b>${txt === null ? 'por calcular' : txt}</b> <small>(${nombre[s]})</small><br><small>${nota}</small></td>`; };
+    const pct = x => x < 1e-4 ? 'menor a 0,01 %' : fmt(100 * x, 2) + ' %';
+    const fila = (t, def, um, fn) => `<tr><td><b>${t}</b><br><small>${def}</small></td><td>${um}</td>${ids.map(fn).join('')}</tr>`;
+    const rojos = ids.filter(i => semaforo('robustez', V[i].robustez.R, U) === 'rojo');
+    return `<div class="metr"><div><table><tr><th>Métrica</th><th>Umbral</th>${ids.map(i => `<th>${i}</th>`).join('')}</tr>
+    ${fila('Error', '¿Cuánto se equivoca?', 'menor a 1 %', i => celda('error', V[i].error.valor, pct(V[i].error.valor), V[i].error.def))}
+    ${fila('Tiempo', 'Mediana de 20 corridas de 365 d', 'menor a 1 s', i => celda('tiempo', V[i].tiempo.t50_s, fmt(1000 * V[i].tiempo.t50_s, 2) + ' ms', 'Percentil 95: ' + fmt(1000 * V[i].tiempo.t95_s, 2) + ' ms'))}
+    ${fila('Robustez R', 'Fracción de casos donde la recomendación se sostiene', 'verde desde 0,9<br>ámbar desde 0,7', i => celda('robustez', V[i].robustez.R, fmt(V[i].robustez.R, 2), `N = ${V[i].robustez.N}. Pruebas numéricas: ${fmt(V[i].robustez.R_numerica, 2)}. Parámetros ±20 %: ${fmt(V[i].robustez.R_parametros, 2)}`))}
+    ${fila('Utilidad', 'Confianza de quien decide, de 1 a 5', 'verde desde 4', i => celda('utilidad', V[i].utilidad.confianza_1a5, V[i].utilidad.confianza_1a5 === null ? null : fmt(V[i].utilidad.confianza_1a5, 0) + ' de 5' + (V[i].utilidad.confianza_simulada ? ' SIMULADA' : ''), `Decisión mínima: θon = ${fmt(V[i].utilidad.decision_minima.thon, 2)} y u = ${fmt(V[i].utilidad.decision_minima.u, 1)} mm/d`, V[i].utilidad.confianza_simulada))}
+    </table></div><div>${radar(M)}</div></div>
+    ${rojos.map(i => `<div class="aviso"><b>En rojo:</b> con ${i} la recomendación se sostiene en ${fmt(100 * V[i].robustez.R, 0)} % de los casos. La decisión depende de parámetros que todavía son supuestos (θ*, Zr y ETmax). Se corrige con datos de campo (hito TRL 5).</div>`).join('')}
+    ${M.confianza && M.confianza.simulada ? `<div class="aviso" style="border-left-color:#E0A526;background:#FBF3DF"><b>Utilidad ${M.confianza.valor_1a5} de 5. ${M.confianza.aviso}</b><br>${M.confianza.persona}: «${M.confianza.justificacion}» ${M.confianza.alcance}</div>` : ''}
+    <p><b>Conclusión que se prueba:</b> ${M.conclusion}. Decisión: θon = ${fmt(D.thon, 2)} y u = ${fmt(D.u, 1)} mm/d. ${M.como_se_eligio}</p>
+    <div class="grid2"><div><h3>Utilidad: días de estrés al año si me equivoco de versión</h3><table><tr><th>Uso la decisión de</th>${ids.map(i => `<th>y la realidad es ${i}</th>`).join('')}</tr>${ids.map(a => `<tr><td>${a}</td>${ids.map(b => `<td>${a === b ? '·' : fmt(V[a].utilidad.arrepentimiento[b], 0) + ' d'}</td>`).join('')}</tr>`).join('')}</table><p class="nota">Cada versión recomienda una decisión distinta (∆d = 1).</p></div>
+    <div><h3>Sensibilidad de los días de aviso</h3><table><tr><th>Parámetro</th><th>−20 %</th><th>Base</th><th>+20 %</th></tr>${[['ths', 'Umbral de estrés θ*'], ['Zr', 'Raíces Zr'], ['ETmax', 'ETmax']].map(([k, t]) => `<tr><td>${t}</td><td>${fmt(S[k][0], 1)} d</td><td>${fmt(S.base, 1)} d</td><td>${fmt(S[k][1], 1)} d</td></tr>`).join('')}</table><p class="nota">Desde ${S.desde}. El dato que más pesa es θ*.</p></div></div>
+    <p class="nota">Calculado el ${M.fecha} con <code>${M.script}</code> en ${M.equipo}.</p>`;
+  }
+  const api = { panel, radar, ejes, semaforo };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.M7 = api;
+})(this);
+
+</script>
+<script>
+/* modules/m8_trl.js */
+// M8 · Roadmap TRL (P3.5). Todo sale de trl.json.
+(function (root) {
+  function panel(T) {
+    const en = e => `<a href="../${e.enlace}">${e.que}</a>`, metas = T.hitos.map(h => h.trl);
+    const paso = (n, i) => {
+      const k = i + 1, clase = k < T.actual ? 'hecho' : k === T.actual ? 'actual' : metas.includes(k) ? 'meta' : '';
+      return `<div class="${clase}"><b>TRL ${k}</b><br>${n}${k === T.actual ? '<br>estoy aquí' : metas.includes(k) ? `<br>hito ${metas.indexOf(k) + 1}` : ''}</div>`;
+    };
+    return `<div class="trl">${T.escalera.map(paso).join('')}</div>
+    <div class="grid2"><div><h3>Evidencia del nivel actual</h3><table><tr><th>Nivel</th><th>Evidencia enlazada</th></tr>${Object.keys(T.evidencia).map(k => `<tr><td>TRL ${k}</td><td>${T.evidencia[k].map(en).join('<br>')}</td></tr>`).join('')}</table></div>
+    <div><h3>Camino a TRL ${T.hitos[0].trl}</h3><table><tr><th>Evidencia</th><th>Estado</th></tr>${T.avance_siguiente.map(a => `<tr><td>${en(a)}</td><td class="${a.listo ? 'ok' : 'pend'}">${a.listo ? 'lista' : 'pendiente'}</td></tr>`).join('')}</table></div></div>
+    <h3>Los dos hitos siguientes</h3><table><tr><th>Hito</th><th>Entregable</th><th>Criterio</th><th>Fecha</th><th>Riesgo y plan B</th><th>Recurso</th></tr>${T.hitos.map(h => `<tr><td><b>TRL ${h.trl}</b></td><td>${h.entregable}</td><td>${h.criterio}</td><td>${h.fecha}</td><td>${h.riesgo}</td><td>${h.recurso}</td></tr>`).join('')}</table>`;
+  }
+  const api = { panel };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.M8 = api;
+})(this);
+
+</script>
+<script>
+(function () {
+'use strict';
+const E = window.BIJAO, R = E.REGISTRY, fmt = E.fmt;
+const $ = id => document.getElementById(id), D = window.BIJAO_DATA;
+let idA = 'v1', p = E.defaults('v1'), sim = null;
+
+// ---------- utilidades de gráfica (canvas, sin dependencias)
+function lienzo(c) {
+  const dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = +(c.dataset.alto = c.dataset.alto || c.getAttribute('height')); // alto base fijo (c.height cambia el atributo)
+  c.width = w * dpr; c.height = h * dpr; c.style.height = h + 'px';
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+  return { g, w, h };
+}
+function ejes(L, xl, yl, xlab, ylab, m) {
+  m = m || { l: 46, r: 10, t: 8, b: 34 };
+  const { g, w, h } = L, X = x => m.l + (x - xl[0]) / (xl[1] - xl[0]) * (w - m.l - m.r), Y = y => h - m.b - (y - yl[0]) / (yl[1] - yl[0]) * (h - m.t - m.b);
+  g.strokeStyle = '#E2D8C6'; g.fillStyle = '#6B5B4E'; g.font = '11px Arial'; g.lineWidth = 1;
+  const tx = tick(xl), ty = tick(yl);
+  tx.forEach(v => { g.beginPath(); g.moveTo(X(v), m.t); g.lineTo(X(v), h - m.b); g.stroke(); g.textAlign = 'center'; g.fillText(fmtT(v), X(v), h - m.b + 14); });
+  ty.forEach(v => { g.beginPath(); g.moveTo(m.l, Y(v)); g.lineTo(w - m.r, Y(v)); g.stroke(); g.textAlign = 'right'; g.fillText(fmtT(v), m.l - 4, Y(v) + 4); });
+  g.strokeStyle = '#24170F'; g.strokeRect(m.l, m.t, w - m.l - m.r, h - m.t - m.b);
+  g.fillStyle = '#24170F'; g.textAlign = 'center'; g.fillText(xlab, (m.l + w - m.r) / 2, h - 4);
+  g.save(); g.translate(11, (m.t + h - m.b) / 2); g.rotate(-Math.PI / 2); g.fillText(ylab, 0, 0); g.restore();
+  return { X, Y, m };
+}
+function tick(l) { const span = l[1] - l[0], st = Math.pow(10, Math.floor(Math.log10(span / 5))); const s = [1, 2, 5, 10].map(k => k * st).find(k => span / k <= 7); const o = []; for (let v = Math.ceil(l[0] / s) * s; v <= l[1] + 1e-9; v += s) o.push(+v.toFixed(6)); return o; }
+function fmtT(v) { return (Math.abs(v) < 1 && v !== 0 ? v.toFixed(2) : String(+v.toFixed(2))).replace('.', ','); }
+function linea(g, xs, ys, X, Y, color, w, dash) { g.strokeStyle = color; g.lineWidth = w || 1.6; g.setLineDash(dash || []); g.beginPath(); for (let i = 0; i < xs.length; i++) { const x = X(xs[i]), y = Y(ys[i]); i ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.setLineDash([]); }
+
+// ---------- M2: deslizadores generados desde la ficha del registro
+function construirSliders() {
+  const box = $('sliders'); box.innerHTML = '';
+  const pr = R[idA].params;
+  for (const k in pr) {
+    if (k === 'seed' || (idA === 'lit-Allen1998' && (k === 'ths' || k === 'thon' || k === 'thoff'))) continue;
+    const [val, un, mn, mx, lab] = pr[k];
+    const st = (mx - mn) > 50 ? 5 : (mx - mn) > 5 ? 0.1 : 0.005;
+    box.insertAdjacentHTML('beforeend', `<label class="sl">${lab} [${un}] <span class="v" id="v_${k}"></span></label><input type="range" id="s_${k}" min="${mn}" max="${mx}" step="${st}" value="${p[k]}">`);
+    $('s_' + k).addEventListener('input', e => { p[k] = +e.target.value; if (R[idA].derivar) R[idA].derivar(p); actualizar(); });
+  }
+}
+function pintarValores() { for (const k in p) { const v = $('v_' + k); if (v) { v.textContent = fmt(p[k], p[k] >= 50 ? 0 : (p[k] < 1 ? 3 : 1)); $('s_' + k).value = p[k]; } } }
+
+function escenario(e) {
+  p = E.defaults(idA);
+  if (e === '2') p.P = p.P * 0.8;
+  if (e === '3') p.P = p.ETmax - 0.05;
+  if (e === '3b') { p.P = 2; p.u = 3; p.thon = E.thEq(2, p) + 0.003; }
+  if (e === '4') p.thon = p.ths;
+  if (e === 'rec') Object.assign(p, D.metricas.decision_recomendada);
+  if (e === 'lit') { const f = E.defaults('lit-Allen1998'); p.Zr = f.Zr; p.ths = f.ths; if (idA !== 'lit-Allen1998') { p.thon = f.ths; p.thoff = f.thfc; } }
+  if (R[idA].derivar && e !== 'lit' && e !== 'rec') R[idA].derivar(p);
+  document.querySelectorAll('#escenarios button').forEach(b => b.classList.toggle('act', b.dataset.e === e));
+  pintarValores(); actualizar();
+}
+
+// ---------- decisión (escena del Shark Faro)
+function decision() {
+  const th = +$('sensor').value; $('vSensor').textContent = fmt(th, 3) + ' m³/m³';
+  const L = E.diasAnticipacion(th, p), sem = $('semaforo');
+  $('dias').textContent = isFinite(L) ? fmt(L, 1) : '∞';
+  sem.style.background = !isFinite(L) || L > 5 ? 'var(--ok)' : L >= 3 ? 'var(--ambar)' : 'var(--rojo)';
+  const margen = p.thon - p.ths;
+  $('reco').innerHTML = (margen >= 0
+    ? `Con <b>θon = ${fmt(p.thon, 3)}</b> la bomba enciende <b>antes</b> del estrés (θ* = ${fmt(p.ths, 3)}). `
+    : `<b style="color:var(--rojo)">Cuidado:</b> θon = ${fmt(p.thon, 3)} está por debajo de θ* = ${fmt(p.ths, 3)}. El cacao sufre estrés antes de que la bomba se entere. `)
+    + (p.P + p.u <= p.ETmax ? `<b style="color:var(--rojo)">La lámina de riego no alcanza</b> (P + u ≤ ETmax).` : `Recomendación: encender con θon ≥ θ* y apagar en θoff = ${fmt(p.thoff, 2)}.`);
+  const rec = D.metricas.decision_recomendada;
+  if (R[idA].lluvia === 'poisson' && p.u < rec.u) $('reco').innerHTML += ` Con aguaceros conviene una lámina u de al menos <b>${fmt(rec.u, 1)} mm/d</b> y θon = <b>${fmt(rec.thon, 2)}</b>.`;
+  const msg = !isFinite(L) ? 'La lluvia cubre lo que el cacao transpira. No hace falta regar esta semana.'
+    : L <= 3 ? `Faltan ${fmt(L, 0)} días para que su cacao entre en estrés. Prepare la bomba y riegue antes del ${dia(L)}.`
+    : `Su suelo aguanta unos ${fmt(L, 0)} días sin agua extra. Revise el sensor el ${dia(Math.max(L - 3, 1))}.`;
+  $('whats').innerHTML = `<b>Nodito · WhatsApp</b><br>${msg}`;
+}
+function dia(n) { const d = new Date(); d.setDate(d.getDate() + Math.floor(n)); return d.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'short' }); }
+
+// ---------- M3
+function dibujarSim() {
+  const tf = +$('tf').value; $('vTf').textContent = tf + ' d';
+  sim = E.simular(idA, p, { tf, th0: 0.26 });
+  const L = lienzo($('cTh')), yl = [0.10, R[idA].lluvia === 'poisson' ? 0.46 : 0.34];
+  const { X, Y, m } = ejes(L, [0, tf], yl, 'tiempo [d]', 'θ [m³/m³]', { l: 46, r: 10, t: 8, b: 46 });
+  const g = L.g;
+  g.fillStyle = 'rgba(178,58,72,0.10)'; g.fillRect(m.l, Y(p.ths), L.w - m.l - m.r, Y(yl[0]) - Y(p.ths));
+  [[p.thon, 'θon', '#2F6B3B'], [p.thoff, 'θoff', '#2F6B3B'], [p.ths, 'θ*', '#B23A48'], [p.thw, 'θw', '#6B5B4E']].forEach(([v, t, c]) => { linea(g, [0, tf], [v, v], X, Y, c, 1, [4, 3]); g.fillStyle = c; g.textAlign = 'left'; g.fillText(t, X(tf) - 30, Y(v) - 3); });
+  // franja de la bomba
+  g.fillStyle = '#2F6B3B';
+  for (let i = 1; i < sim.T.length; i++) if (sim.Q[i] === 1) g.fillRect(X(sim.T[i - 1]), L.h - 30, Math.max(X(sim.T[i]) - X(sim.T[i - 1]), 0.6), 6);
+  g.fillStyle = '#6B5B4E'; g.fillText('bomba', 4, L.h - 24);
+  if (sim.eventos.length) { g.fillStyle = '#1F6F8B'; sim.eventos.forEach(([t, h]) => g.fillRect(X(t), m.t, 1.2, Math.min(h, 40) * 0.6)); }
+  linea(g, sim.T, sim.TH, X, Y, '#1F6F8B', 1.8);
+  const fe = E.fraccionEstres(sim, p), pa = E.periodoAnalitico(p);
+  $('metodo').innerHTML = `Método: RK4 con paso h = 0,05 d y cada conmutación del relé localizada por bisección (tolerancia 10⁻¹² d). Conmutaciones: ${sim.sw.length}. Tiempo en estrés (2.ª mitad): <b>${fmt(100 * fe, 1)} %</b>.` + (R[idA].lluvia === 'media' && isFinite(pa.T) ? ` Período analítico del ciclo: <b>${fmt(pa.T, 1)} d</b>.` : '') + (sim.eventos.length ? ` Barras azules arriba: ${sim.eventos.length} aguaceros (λ = ${fmt(p.lam, 2)}/d).` : '');
+}
+// ---------- M4
+function dibujarAtlas() {
+  let L = lienzo($('cBif')), xl = [0, 8], yl = [0.10, 0.34];
+  let A = ejes(L, xl, yl, 'lluvia efectiva P [mm/d]', 'θ de equilibrio'), g = L.g;
+  const xs1 = [], ys1 = [], xs2 = [], ys2 = [];
+  for (let P = 0; P < p.ETmax; P += 0.02) { xs1.push(P); ys1.push(E.thEq(P, p)); }
+  for (let P = p.ETmax + 0.001; P <= 8; P += 0.02) { xs2.push(P); ys2.push(Math.min(E.thEq(P, p), 0.34)); }
+  linea(g, xs1, ys1, A.X, A.Y, '#2A6FB8', 2); linea(g, xs2, ys2, A.X, A.Y, '#2A6FB8', 2);
+  linea(g, [p.ETmax, p.ETmax], [p.ths, p.thfc], A.X, A.Y, '#B5801E', 3); // meseta degenerada (c1n)
+  g.fillStyle = '#6E5BA8'; rombo(g, A.X(p.ETmax), A.Y(p.ths)); rombo(g, A.X(p.ETmax), A.Y(p.thfc));
+  g.fillStyle = '#B5801E'; g.textAlign = 'left'; g.fillText('meseta P = ETmax', A.X(p.ETmax) + 6, A.Y((p.ths + p.thfc) / 2));
+  g.fillStyle = '#A34E00'; const ye = isFinite(E.thEq(p.P, p)) ? E.thEq(p.P, p) : p.ths; punto(g, A.X(p.P), A.Y(ye));
+  // regímenes (P, θon)
+  L = lienzo($('cReg')); xl = [0, 6]; yl = [0.12, 0.30];
+  A = ejes(L, xl, yl, 'lluvia efectiva P [mm/d]', 'umbral θon'); g = L.g;
+    for (let i = 0; i < 120; i++) for (let j = 0; j < 60; j++) {
+    const P = xl[0] + (i + 0.5) / 120 * (xl[1] - xl[0]), th = yl[0] + (j + 0.5) / 60 * (yl[1] - yl[0]);
+    let c;
+    if (P >= p.ETmax) c = 'rgba(42,111,184,0.20)';              // no hace falta riego
+    else if (th <= E.thEq(P, p)) c = 'rgba(178,58,72,0.28)';    // la bomba nunca enciende: estrés crónico
+    else if (th < p.ths) c = 'rgba(224,165,38,0.35)';           // ciclo con estrés
+    else c = 'rgba(47,107,59,0.25)';                            // ciclo sin estrés
+    g.fillStyle = c; g.fillRect(A.X(P) - (A.X(0.05) - A.X(0)) / 2 - 0.5, A.Y(th) - 2, (A.X(xl[1]) - A.X(0)) / 120 + 1, (A.Y(yl[0]) - A.Y(yl[1])) / 60 + 1);
+  }
+  const xs = [], ys = []; for (let P = 0; P < p.ETmax; P += 0.02) { xs.push(P); ys.push(E.thEq(P, p)); }
+  linea(g, xs, ys, A.X, A.Y, '#B5801E', 2);
+  linea(g, [0, p.ETmax], [p.ths, p.ths], A.X, A.Y, '#C2566B', 1.5, [4, 3]);
+  g.fillStyle = '#6E5BA8'; rombo(g, A.X(p.ETmax), A.Y(p.ths));
+  g.fillStyle = '#24170F'; g.font = '11px Arial'; g.textAlign = 'left';
+  g.fillText('ciclo sin estrés', A.X(0.2), A.Y(0.285)); g.fillText('ciclo con estrés', A.X(2.6), A.Y(p.ths - 0.012));
+  g.fillText('bomba nunca enciende', A.X(0.15), A.Y(0.127)); g.fillText('no hace falta', A.X(Math.min(p.ETmax, 5.9) + 0.05), A.Y(0.20));
+  g.fillStyle = '#A34E00'; punto(g, A.X(Math.min(p.P, 5.95)), A.Y(Math.min(Math.max(p.thon, 0.121), 0.299)));
+}
+function rombo(g, x, y) { g.beginPath(); g.moveTo(x, y - 6); g.lineTo(x + 6, y); g.lineTo(x, y + 6); g.lineTo(x - 6, y); g.closePath(); g.fill(); }
+function punto(g, x, y) { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
+
+// ---------- M5 comparador
+function comparador() {
+  const a = $('cmpA').value, b = $('cmpB').value, base = E.defaults(a), c = M5.comparar(a, b, base, { tf: 200 }), L = lienzo($('cCmp'));
+  const { X, Y } = ejes(L, [0, 200], [0.10, 0.46], 'tiempo [d]', 'θ [m³/m³]'), g = L.g;
+  linea(g, [0, 200], [base.ths, base.ths], X, Y, '#B23A48', 1, [4, 3]);
+  linea(g, c.ra.T, c.ra.TH, X, Y, '#8A8178', 2.4); linea(g, c.rb.T, c.rb.TH, X, Y, '#1F6F8B', 1.8, [6, 3]);
+  $('cmpTabla').innerHTML = M5.tabla(a, b, c);
+}
+function pestana(t) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('act', x.id === t));
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('act', x.dataset.t === t));
+  if (t === 'm5') comparador();
+}
+
+// ---------- S3* verificación
+function verificacion() {
+  const r = E.verificar(), tb = document.querySelector('#tVerif tbody');
+  tb.innerHTML = r.map(x => `<tr><td>${x.nombre}</td><td class="${x.ok ? 'ok' : 'no'}">${x.ok ? 'pasa' : 'falla'}</td><td>${x.detalle}</td></tr>`).join('');
+  const ok = r.every(x => x.ok), n = r.filter(x => x.ok).length;
+  $('bVerif').textContent = ok ? 'Verificado ×2 ✓' : `Verificación ${n}/${r.length}`;
+  $('bVerif').className = 'badge ' + (ok ? 'ok' : 'no');
+  $('vEstado').textContent = `${n}/${r.length} pasan`; $('vEstado').className = 'estado ' + (ok ? 'verde' : 'rojo');
+}
+
+let pend = null;
+function actualizar() { pintarValores(); decision(); clearTimeout(pend); pend = setTimeout(() => { dibujarSim(); dibujarAtlas(); }, 30); }
+
+// ---------- arranque
+$('m1').innerHTML = M1.cabecera(D.identidad, D.trl, 'v' + R.v1.semver);
+$('selA').innerHTML = M5.selector('v1'); $('cmpA').innerHTML = M5.selector('v0'); $('cmpB').innerHTML = M5.selector('v1');
+$('lit').innerHTML = M6.panel(D.literatura, D.metricas); $('met').innerHTML = M7.panel(D.metricas); $('trl').innerHTML = M8.panel(D.trl);
+$('pie').textContent = `${D.identidad.dashboard} · ${D.identidad.autor} · ${D.identidad.respaldo} · Maestría en Ingeniería, Universidad del Magdalena`;
+['cmpA', 'cmpB'].forEach(i => $(i).addEventListener('change', comparador));
+document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click', () => pestana(b.dataset.t)));
+const desdeHash = () => { const h = location.hash.slice(1); if (['m5', 'm6', 'm7', 'm8'].includes(h)) { pestana(h); $('tabs').scrollIntoView(); } };
+window.addEventListener('hashchange', desdeHash);
+$('selA').addEventListener('change', e => { idA = e.target.value; p = E.defaults(idA); $('bVer').textContent = 'BIJAO-Core ' + (R[idA].externa ? idA : 'v' + R[idA].semver); construirSliders(); escenario('1'); });
+document.querySelectorAll('#escenarios button').forEach(b => b.addEventListener('click', () => escenario(b.dataset.e)));
+$('sensor').addEventListener('input', decision);
+$('tf').addEventListener('input', actualizar);
+window.addEventListener('resize', () => { dibujarSim(); dibujarAtlas(); if ($('m5').classList.contains('act')) comparador(); });
+construirSliders(); escenario('1'); pestana('m5'); desdeHash();
+setTimeout(verificacion, 50);
+})();
+</script>
+</body>
+</html>

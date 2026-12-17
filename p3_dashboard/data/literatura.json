@@ -1,0 +1,19 @@
+{
+  "id": "lit-Allen1998",
+  "cita_apa": "Allen, R. G., Pereira, L. S., Raes, D., & Smith, M. (1998). Crop evapotranspiration: Guidelines for computing crop water requirements (FAO Irrigation and Drainage Paper No. 56). Food and Agriculture Organization of the United Nations. https://www.fao.org/4/x0490e/x0490e00.htm",
+  "identificador": "ISBN 92-5-104219-5 (la edición de la FAO no muestra DOI)",
+  "donde": "Capítulo 8: Tabla 22 (cacao con Zr de 0,7 a 1,0 m y p = 0,30), ecuaciones 82 a 88 y Ejemplo 37",
+  "enlace": "https://www.fao.org/4/x0490e/x0490e0e.htm",
+  "segunda_cita": "Laio, F., Porporato, A., Ridolfi, L., & Rodriguez-Iturbe, I. (2001). Plants in water-controlled ecosystems: active role in hydrologic processes and response to water stress: II. Probabilistic soil moisture dynamics. Advances in Water Resources, 24(7), 707–723. https://doi.org/10.1016/S0309-1708(01)00005-7",
+  "segunda_nota": "De aquí viene la forma por tramos de v0. DOI verificado en Crossref. [verificar] El texto completo es cerrado y falta confirmar la página de las ecuaciones.",
+  "equivalencias": [
+    {"articulo": "Dr, agotamiento", "ua": "mm", "mio": "θ, humedad", "um": "m³/m³", "supuesto": "Dr = Zr(θfc − θ), con Zr en mm"},
+    {"articulo": "θFC y θWP", "ua": "m³/m³", "mio": "θfc y θw", "um": "m³/m³", "supuesto": "Son las mismas"},
+    {"articulo": "TAW, agua total disponible", "ua": "mm", "mio": "Zr(θfc − θw)", "um": "mm", "supuesto": "Suelo homogéneo"},
+    {"articulo": "RAW = p·TAW", "ua": "mm", "mio": "θ* = θfc − p(θfc − θw)", "um": "m³/m³", "supuesto": "[SUPUESTO] p = 0,30 fijo, sin el ajuste por ETc de la nota 2 de la Tabla 22"},
+    {"articulo": "Ks·Kc·ET0", "ua": "mm/d", "mio": "ET(θ)", "um": "mm/d", "supuesto": "[SUPUESTO] ETmax = Kc·ET0 = 4,5 constante"},
+    {"articulo": "DP, percolación", "ua": "mm/d", "mio": "D(θ) = k(θ − θfc)", "um": "mm/d", "supuesto": "[SUPUESTO] k = 500 imita el drenaje en el mismo día"},
+    {"articulo": "I, riego neto", "ua": "mm/d", "mio": "u·q", "um": "mm/d", "supuesto": "FAO-56 no define relé. Se usa θon = θ* y θoff = θfc"}
+  ],
+  "regimen": "Con lluvia media y θon ≥ θ* los dos modelos dicen lo mismo y FAO-56 basta. Cuando la bomba enciende tarde o la lluvia llega en aguaceros, BIJAO muestra el ciclo del relé y los días de estrés que la regla de FAO-56 no trae."
+}
